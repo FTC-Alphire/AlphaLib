@@ -1,0 +1,15 @@
+[versions]
+agp = "9.5.3"
+junit = "4.13.2"
+ftcSdk = "12.0.0"
+
+[libraries]
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+ftc-robotcore = { group = "org.firstinspires.ftc", name = "RobotCore", version.ref = "ftcSdk" }
+ftc-hardware = { group = "org.firstinspires.ftc", name = "Hardware", version.ref = "ftcSdk" }
+ftc-ftccommon = { group = "org.firstinspires.ftc", name = "FtcCommon", version.ref = "ftcSdk" }
+ftc-vision = { group = "org.firstinspires.ftc", name = "Vision", version.ref = "ftcSdk" }
+
+[plugins]
+android-library = { id = "com.android.library", version.ref = "agp" }
+
