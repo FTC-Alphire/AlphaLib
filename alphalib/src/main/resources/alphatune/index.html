@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AlphaTune &mdash; AlphaLib Drivetrain Auto-Tuner</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --bg-elevated: #ffffff;
+    --surface: #f4f4f5;
+    --surface-hover: #e9e9ec;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --text: #111827;
+    --text-soft: #374151;
+    --muted: #6b7280;
+    --accent: #dc2626;
+    --accent-hover: #b91c1c;
+    --accent-soft: #fef2f2;
+    --accent-border: rgba(220, 38, 38, 0.35);
+    --accent-glow: rgba(220, 38, 38, 0.22);
+    --good: #16a34a;
+    --good-soft: #f0fdf4;
+    --good-border: rgba(22, 163, 74, 0.35);
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+    --warn-border: rgba(217, 119, 6, 0.38);
+    --code-bg: #111827;
+    --code-text: #f3f4f6;
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.06);
+    --shadow-lg: 0 18px 45px rgba(15, 23, 42, 0.09);
+    --grid-line: rgba(17, 24, 39, 0.06);
+    --canvas-bg: #f8fafc;
+    --mono: 'Consolas', 'Cascadia Code', 'JetBrains Mono', ui-monospace, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b0f19;
+    --bg-elevated: #111827;
+    --surface: #1a2234;
+    --surface-hover: #243048;
+    --border: #263246;
+    --border-strong: #374660;
+    --text: #f8fafc;
+    --text-soft: #cbd5e1;
+    --muted: #94a3b8;
+    --accent: #ef4444;
+    --accent-hover: #dc2626;
+    --accent-soft: rgba(239, 68, 68, 0.14);
+    --accent-border: rgba(239, 68, 68, 0.42);
+    --accent-glow: rgba(239, 68, 68, 0.28);
+    --good: #22c55e;
+    --good-soft: rgba(34, 197, 94, 0.14);
+    --good-border: rgba(34, 197, 94, 0.4);
+    --warn: #f59e0b;
+    --warn-soft: rgba(245, 158, 11, 0.14);
+    --warn-border: rgba(245, 158, 11, 0.4);
+    --code-bg: #070b13;
+    --code-text: #f1f5f9;
+    --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.48);
+    --grid-line: rgba(148, 163, 184, 0.08);
+    --canvas-bg: #0f1625;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: var(--sans); font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    transition: background 0.22s ease, color 0.22s ease;
+  }
+  button, input, select { font-family: inherit; font-size: inherit; color: inherit; }
+
+  .app { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
+
+  #flameBgCanvas {
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+    z-index: 0; pointer-events: none; display: block;
+  }
+
+  /* Persistent Header */
+  header.topbar {
+    position: sticky; top: 0; z-index: 30;
+    height: 66px; padding: 0 24px;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    transition: background 0.22s ease, border-color 0.22s ease;
+  }
+  [data-theme="dark"] header.topbar {
+    background: rgba(17, 24, 39, 0.86);
+  }
+  .header-left { display: flex; align-items: center; justify-self: start; }
+  .brand-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: none; border: none; padding: 6px 8px; margin-left: -8px;
+    border-radius: 12px; cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .brand-btn:hover { background: var(--surface); }
+  .logo-badge {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+    color: #fff; font-weight: 800; font-size: 19px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px var(--accent-glow);
+    flex-shrink: 0;
+  }
+  .wordmark {
+    position: relative; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; color: var(--text);
+    line-height: 1.05; padding-bottom: 5px;
+  }
+  .wordmark-swash {
+    position: absolute; left: 0; bottom: -2px; width: 46px; height: 6px; pointer-events: none;
+  }
+  .header-center {
+    justify-self: center;
+    font-weight: 700; font-size: 15px; color: var(--text-soft);
+    display: flex; align-items: center; gap: 10px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .port-chip {
+    font-family: var(--mono); font-size: 11.5px; font-weight: 600;
+    padding: 3px 9px; border-radius: 9999px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+  }
+  .header-right { display: flex; align-items: center; justify-self: end; gap: 10px; flex-shrink: 0; }
+
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 12px; border-radius: 9999px;
+    font-size: 12.5px; font-weight: 600;
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+  }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); transition: all 0.2s; }
+  .status-pill.ready {
+    background: var(--good-soft); border-color: var(--good-border); color: var(--good);
+  }
+  .status-pill.ready .status-dot { background: var(--good); box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2); }
+  .status-pill.offline {
+    background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);
+  }
+  .status-pill.offline .status-dot { background: var(--accent); }
+
+  /* Pill Buttons */
+  .pill {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border-radius: 9999px; padding: 10px 20px;
+    font-weight: 700; font-size: 14px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text);
+    transition: transform 0.14s ease, background 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    user-select: none;
+  }
+  .pill:hover:not(:disabled) { transform: translateY(-1px); background: var(--surface); border-color: var(--border-strong); }
+  .pill:active:not(:disabled) { transform: translateY(0) scale(0.985); }
+  .pill:disabled { opacity: 0.45; cursor: not-allowed; }
+  .pill-sm { padding: 7px 14px; font-size: 12.5px; }
+  .pill-lg { padding: 13px 26px; font-size: 15px; width: 100%; }
+  .pill-primary {
+    background: var(--accent); border-color: var(--accent); color: #fff;
+    box-shadow: 0 6px 18px var(--accent-glow);
+  }
+  .pill-primary:hover:not(:disabled) {
+    background: var(--accent-hover); border-color: var(--accent-hover);
+    box-shadow: 0 8px 22px var(--accent-glow);
+  }
+  .pill-good {
+    background: var(--good); border-color: var(--good); color: #fff;
+    box-shadow: 0 4px 14px rgba(22, 163, 74, 0.22);
+  }
+  .pill-good:hover:not(:disabled) { filter: brightness(0.94); }
+  .pill-estop {
+    background: #dc2626; border-color: #b91c1c; color: #fff;
+    padding: 8px 16px; font-size: 12.5px; letter-spacing: 0.04em;
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.3);
+  }
+  .pill-estop:hover { background: #991b1b; }
+  .pill-estop.armed { animation: estopPulse 1.15s ease-in-out infinite; }
+  @keyframes estopPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+    50% { box-shadow: 0 0 0 9px rgba(220, 38, 38, 0); }
+  }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 9999px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-soft);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: background 0.15s ease, transform 0.15s ease;
+  }
+  .icon-btn:hover { background: var(--surface-hover); transform: rotate(10deg); }
+
+  /* Main Container */
+  main.stage {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    padding: 20px 24px 64px; width: 100%; max-width: 1180px; margin: 0 auto;
+  }
+  .screen { width: 100%; animation: screenIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes screenIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.992); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Step Indicator */
+  .stepper {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-bottom: 18px; flex-wrap: wrap;
+  }
+  .step-chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 13px; border-radius: 9999px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .step-chip:hover { color: var(--text); background: var(--surface); }
+  .step-chip .num {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--surface); color: var(--muted);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+  }
+  .step-chip.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+  .step-chip.active .num { background: var(--accent); color: #fff; }
+  .step-chip.done .num { background: var(--good); color: #fff; }
+  .step-sep { width: 18px; height: 1px; background: var(--border); }
+
+  /* Cards */
+  .card {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: var(--shadow-md);
+    padding: 24px 26px;
+    transition: background 0.22s ease, border-color 0.22s ease;
+  }
+  [data-theme="dark"] .card {
+    background: rgba(17, 24, 39, 0.82);
+  }
+  .card-centered { max-width: 600px; margin: 0 auto; width: 100%; }
+  .card-wide { max-width: 740px; margin: 0 auto; width: 100%; }
+  .fields-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px 16px; }
+  .input-with-pick { display: flex; gap: 6px; align-items: center; }
+  .input-with-pick .input { flex: 1; min-width: 0; padding: 9px 12px; font-size: 14px; }
+  .pick-select {
+    width: 112px; flex-shrink: 0; padding: 9px 8px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: var(--surface); color: var(--text-soft);
+    font-family: var(--mono); font-size: 11.5px; cursor: pointer; outline: none;
+  }
+  .pick-select:focus { border-color: var(--accent); }
+
+  .hero { text-align: center; padding: 28px 12px 34px; }
+  .hero-title {
+    font-size: clamp(32px, 5vw, 46px); font-weight: 800; letter-spacing: -0.035em;
+    margin: 0; line-height: 1.15;
+    display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center;
+  }
+  .hero-sub {
+    margin: 14px auto 0; max-width: 540px; color: var(--muted); font-size: 16px; line-height: 1.5;
+  }
+  .hero-alpha {
+    position: relative; display: inline-block; color: var(--text); padding-bottom: 10px;
+  }
+  .hero-swash {
+    position: absolute; left: -2px; right: -2px; bottom: -2px; height: 10px; pointer-events: none;
+  }
+
+  /* Procedure Landing Cards */
+  .proc-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 18px; max-width: 980px; margin: 0 auto; width: 100%;
+  }
+  .proc-card {
+    text-align: left; cursor: pointer;
+    background: rgba(255, 255, 255, 0.84);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid var(--border); border-radius: 20px;
+    padding: 22px; display: flex; flex-direction: column; gap: 14px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease, background 0.22s ease;
+  }
+  [data-theme="dark"] .proc-card {
+    background: rgba(17, 24, 39, 0.78);
+  }
+  .proc-card:hover {
+    transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--accent-border);
+  }
+  .proc-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .proc-icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    background: var(--accent-soft); border: 1px solid var(--accent-border);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .arrow-circle {
+    width: 34px; height: 34px; border-radius: 9999px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-soft);
+    display: flex; align-items: center; justify-content: center; font-size: 16px;
+    transition: all 0.18s ease;
+  }
+  .proc-card:hover .arrow-circle {
+    background: var(--accent); border-color: var(--accent); color: #fff; transform: translate(2px, -2px);
+  }
+  .proc-card h3 { margin: 0; font-size: 18px; letter-spacing: -0.015em; }
+  .proc-card p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+  .meta-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 9999px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text-soft);
+  }
+  .badge-red { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+  .badge-green { background: var(--good-soft); border-color: var(--good-border); color: var(--good); }
+  .badge-warn { background: var(--warn-soft); border-color: var(--warn-border); color: var(--warn); }
+
+  /* Forms */
+  .screen-title { text-align: center; margin: 0 0 4px; font-size: 25px; font-weight: 800; letter-spacing: -0.025em; }
+  .screen-sub { text-align: center; margin: 0 0 18px; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+  .field-label { font-size: 13px; font-weight: 700; color: var(--text-soft); display: flex; align-items: center; justify-content: space-between; }
+  .input, .select {
+    width: 100%; padding: 11px 14px; border-radius: 12px;
+    border: 1.5px solid var(--border); background: var(--bg); color: var(--text);
+    outline: none; font-size: 14.5px;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .input:focus, .select:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-glow);
+  }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .hw-chip {
+    font-family: var(--mono); font-size: 11.5px; padding: 3px 9px; border-radius: 9999px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text-soft);
+    cursor: pointer; transition: all 0.12s ease;
+  }
+  .hw-chip:hover { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+  .hw-chip.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .seg-pill {
+    display: inline-flex; padding: 4px; border-radius: 9999px;
+    background: var(--surface); border: 1px solid var(--border); gap: 2px;
+  }
+  .seg-opt {
+    border: none; background: transparent; color: var(--muted);
+    padding: 7px 18px; border-radius: 9999px; font-weight: 700; font-size: 13px; cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .seg-opt.active { background: var(--bg-elevated); color: var(--accent); box-shadow: var(--shadow-sm); }
+
+  details.advanced {
+    margin: 6px 0 18px; border: 1px solid var(--border); border-radius: 14px;
+    padding: 10px 14px; background: var(--bg);
+  }
+  details.advanced summary {
+    cursor: pointer; font-weight: 700; font-size: 13px; color: var(--text-soft); user-select: none;
+  }
+  .adv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 12px; }
+
+  /* Notice Banner */
+  .notice {
+    display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    width: 100%; max-width: 1080px; margin: 0 auto 18px;
+    padding: 11px 16px; border-radius: 14px; font-size: 13.5px; font-weight: 500;
+    background: var(--warn-soft); border: 1px solid var(--warn-border); color: var(--warn);
+  }
+  .notice.show { display: flex; }
+  .notice.error { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+
+  /* 3D Two-Column Split */
+  .split-3d {
+    display: grid; grid-template-columns: minmax(320px, 1.25fr) minmax(320px, 0.95fr);
+    gap: 22px; align-items: stretch; width: 100%;
+  }
+  @media (max-width: 880px) {
+    .split-3d { grid-template-columns: 1fr; }
+    header.topbar { display: flex; padding: 10px 14px; height: auto; min-height: 62px; flex-wrap: wrap; justify-content: space-between; }
+    .header-center { order: 3; width: 100%; justify-content: center; }
+  }
+  .canvas-card {
+    position: relative; background: var(--canvas-bg);
+    border: 1px solid var(--border); border-radius: 22px;
+    box-shadow: var(--shadow-md); overflow: hidden;
+    min-height: 410px; display: flex; flex-direction: column;
+  }
+  .canvas-card.compact { min-height: 270px; margin-bottom: 18px; }
+  .canvas-wrap { position: relative; flex: 1; width: 100%; min-height: 360px; }
+  .canvas-card.compact .canvas-wrap { min-height: 260px; }
+  canvas.robot3d {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    cursor: grab; touch-action: none; display: block;
+  }
+  canvas.robot3d:active { cursor: grabbing; }
+  .canvas-hud-top {
+    position: absolute; top: 14px; left: 14px; right: 14px;
+    display: flex; align-items: center; justify-content: space-between; pointer-events: none; gap: 8px;
+  }
+  .canvas-hud-top > * { pointer-events: auto; }
+  .canvas-hint {
+    position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+    font-size: 11.5px; font-weight: 600; color: var(--muted);
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    padding: 4px 12px; border-radius: 9999px; opacity: 0.9;
+    pointer-events: none; white-space: nowrap;
+  }
+
+  /* Wheel progress pills */
+  .wheel-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+  .wheel-pill {
+    font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 9999px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    transition: all 0.15s ease;
+  }
+  .wheel-pill.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .wheel-pill.done { background: var(--good-soft); border-color: var(--good-border); color: var(--good); }
+  .wheel-pill.active.done { box-shadow: 0 0 0 2px var(--accent-glow); }
+
+  /* Active Spinning Ring */
+  .spin-ring-box {
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    padding: 18px 10px 20px; gap: 12px;
+  }
+  .spin-ring {
+    width: 62px; height: 62px; border-radius: 50%;
+    border: 5px solid var(--accent-soft); border-top-color: var(--accent);
+    animation: spin360 0.78s linear infinite;
+  }
+  @keyframes spin360 { to { transform: rotate(360deg); } }
+
+  /* Feedback controls */
+  .check-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 13px 16px; border-radius: 14px;
+    border: 1.5px solid var(--border); background: var(--bg);
+    cursor: pointer; margin-bottom: 16px; font-weight: 600;
+    transition: border-color 0.15s ease;
+  }
+  .check-row:hover { border-color: var(--accent-border); }
+  .check-row input[type="checkbox"] {
+    width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer;
+  }
+  .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .choice-card {
+    border: 1.5px solid var(--border); background: var(--bg); border-radius: 14px;
+    padding: 14px 12px; text-align: left; cursor: pointer;
+    display: flex; flex-direction: column; gap: 4px;
+    transition: all 0.15s ease;
+  }
+  .choice-card:hover { border-color: var(--accent-border); background: var(--accent-soft); }
+  .choice-card.selected {
+    border-color: var(--accent); background: var(--accent-soft);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+  .choice-card strong { font-size: 14.5px; color: var(--text); }
+  .choice-card span { font-size: 12px; color: var(--muted); line-height: 1.3; }
+
+  /* Sliders */
+  .slider-wrap { margin-bottom: 14px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: var(--text-soft); margin-bottom: 6px; }
+  .slider-head code { font-family: var(--mono); color: var(--accent); }
+  input[type="range"].range {
+    width: 100%; accent-color: var(--accent); cursor: pointer;
+  }
+
+  /* Verify Drive Pad */
+  .drive-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 18px;
+  }
+  .drive-key {
+    padding: 14px 8px; border-radius: 14px; border: 1.5px solid var(--border);
+    background: var(--bg); color: var(--text); font-weight: 700; font-size: 13px;
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    touch-action: none; user-select: none;
+    transition: all 0.12s ease;
+  }
+  .drive-key:hover:not(:disabled):not(.active-key):not(.stop-key) { border-color: var(--accent-border); background: var(--accent-soft); }
+  .drive-key.active-key,
+  .drive-key.active-key:hover:not(:disabled) {
+    background: var(--accent); border-color: var(--accent); color: #fff;
+    transform: scale(0.97); box-shadow: 0 4px 14px var(--accent-glow);
+  }
+  .drive-key:disabled { opacity: 0.4; cursor: not-allowed; }
+  .drive-key.stop-key { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+  .drive-key .kicon { font-size: 18px; line-height: 1; }
+
+  /* Complete Tabs */
+  .tab-bar {
+    display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+  }
+  .tab-btn {
+    background: none; border: none; border-bottom: 2.5px solid transparent;
+    padding: 9px 16px; font-weight: 700; font-size: 13.5px; color: var(--muted);
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .val-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 24px; }
+  .val-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 4px; border-bottom: 1px solid var(--border); font-size: 13px;
+  }
+  .val-key { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+  .val-val { font-family: var(--mono); font-weight: 700; color: var(--text); }
+
+  .code-shell { border-radius: 14px; overflow: hidden; background: var(--code-bg); border: 1px solid var(--border); }
+  .code-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 14px; background: rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: var(--mono); font-size: 11.5px; color: #94a3b8;
+  }
+  .code-copy {
+    padding: 5px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.18); color: #fff;
+    cursor: pointer; transition: background 0.15s ease;
+  }
+  .code-copy:hover { background: rgba(255, 255, 255, 0.22); }
+  pre.code-box {
+    margin: 0; padding: 14px 16px; overflow-x: auto;
+    font-family: var(--mono); font-size: 12px; line-height: 1.55; color: var(--code-text);
+  }
+  .tk-kw { color: #f87171; font-weight: 600; }
+  .tk-ty { color: #93c5fd; }
+  .tk-str { color: #86efac; }
+  .tk-num { color: #fcd34d; }
+  .tk-en { color: #c4b5fd; }
+
+  /* Floating Activity Log Drawer */
+  .log-fab {
+    position: fixed; right: 18px; bottom: 16px; z-index: 40;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  }
+  .log-panel {
+    display: none; width: min(400px, calc(100vw - 36px)); max-height: 220px; overflow-y: auto;
+    background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 14px;
+    box-shadow: var(--shadow-lg); padding: 10px 14px;
+    font-family: var(--mono); font-size: 11.5px; color: var(--text-soft);
+  }
+  .log-panel.open { display: block; }
+  .log-line { padding: 3px 0; border-bottom: 1px solid var(--border); }
+  .log-line:last-child { border-bottom: none; }
+
+  .flex-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .mt-12 { margin-top: 12px; }
+  .mt-16 { margin-top: 16px; }
+  .mt-20 { margin-top: 20px; }
+</style>
+</head>
+<body>
+<canvas id="flameBgCanvas" aria-hidden="true"></canvas>
+<div class="app">
+  <header class="topbar">
+    <div class="header-left">
+      <button class="brand-btn" onclick="AT.goHome()" title="Back to AlphaTune procedures">
+        <div class="logo-badge">&alpha;</div>
+        <span class="wordmark">AlphaTune
+          <svg class="wordmark-swash" viewBox="0 0 60 8" fill="none">
+            <path d="M2 5.5C16 2 34 2 52 5" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </span>
+      </button>
+    </div>
+
+    <div class="header-center" id="headerCenter">
+      <span id="headerTitle">Drivetrain Auto-Tuner</span>
+      <span class="port-chip" id="portChip">:26456</span>
+    </div>
+
+    <div class="header-right">
+      <span class="status-pill" id="statusPill"><span class="status-dot"></span><span id="statusText">Connecting</span></span>
+      <button class="pill pill-sm pill-good" id="opmodeBtn" onclick="AT.toggleOpMode()">Start OpMode</button>
+      <button class="pill pill-estop" id="estopBtn" onclick="AT.estop()" style="display:none;">&#9632; E-STOP</button>
+      <button class="icon-btn" id="themeBtn" onclick="AT.toggleTheme()" title="Toggle Light / Dark theme" aria-label="Toggle theme">&#9790;</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="notice" id="noticeBar">
+      <span id="noticeText"></span>
+      <button class="pill pill-sm" onclick="AT.clearNotice()">Dismiss</button>
+    </div>
+    <div id="view" style="width:100%;"></div>
+  </main>
+
+  <div class="log-fab">
+    <div class="log-panel" id="logPanel"></div>
+    <button class="pill pill-sm" onclick="AT.toggleLogs()">
+      Logs <span class="badge" id="logCount">0</span>
+    </button>
+  </div>
+</div>
+
+<script>
+(function() {
+  /* =========================================================
+     THEME PERSISTENCE
+     ========================================================= */
+  var savedTheme = 'light';
+  try { savedTheme = localStorage.getItem('alphatune_theme') || 'light'; } catch (e) {}
+  applyTheme(savedTheme);
+
+  function applyTheme(theme) {
+    if (theme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    var btn = document.getElementById('themeBtn');
+    if (btn) btn.innerHTML = theme === 'dark' ? '&#9728;' : '&#9790;';
+    try { localStorage.setItem('alphatune_theme', theme); } catch (e) {}
+  }
+
+  /* =========================================================
+     STATE
+     ========================================================= */
+  var S = {
+    status: null,
+    procId: null,
+    proc: null,
+    screen: 'home', // home | setup | intro | calibrate | verify | complete
+    wheelIndex: 0,
+    wheelPhase: 'ready', // ready | spinning | feedback
+    verifiedSlots: {},
+    feedbackSpun: true,
+    feedbackDir: '', // FORWARD | REVERSE
+    spinPower: 0.30,
+    driveSpeed: 0.40,
+    completeTab: 'values', // values | java
+    activeDriveKey: null,
+    logsOpen: false,
+    lastHomeProcsSig: '',
+    keepAliveTimer: null,
+    tickPollTimer: null,
+    statusTimer: null
+  };
+
+  /* =========================================================
+     PURE ZERO-DEPENDENCY 60FPS 3D CANVAS ENGINE
+     ========================================================= */
+  var R3D = {
+    canvas: null,
+    ctx: null,
+    rafId: null,
+    lastTime: 0,
+    // Camera spherical coords (radians)
+    yaw: 0.58,
+    pitch: 0.56,
+    dist: 4.5,
+    tYaw: 0.58,
+    tPitch: 0.56,
+    tDist: 4.5,
+    vYaw: 0,
+    vPitch: 0,
+    vDist: 0,
+    userDragged: false,
+    dragging: false,
+    lastX: 0,
+    lastY: 0,
+    wheelPhase: { frontLeft: 0, frontRight: 0, backLeft: 0, backRight: 0, left: 0, right: 0, strafe: 0, secondStrafe: 0 },
+    chevronPhase: 0,
+    mode: 'idle', // preview | calibrate | verify
+    drivetrainType: 'mecanum',
+    slots: [],
+    activeSlotId: null,
+    driveVec: { vx: 0, vy: 0, omega: 0 },
+    verifiedMap: {},
+    autoSpinPreview: false
+  };
+
+  function vSub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function vCross(a, b) {
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  }
+  function vDot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function vNorm(a) {
+    var l = Math.hypot(a[0], a[1], a[2]) || 1;
+    return [a[0] / l, a[1] / l, a[2] / l];
+  }
+
+  function cameraTargetForSlot(slotId, dtType) {
+    if (!slotId) return { yaw: 0.62, pitch: 0.56, dist: 4.45 };
+    if (dtType === 'hdrive') {
+      if (slotId === 'left') return { yaw: -1.25, pitch: 0.50, dist: 4.2 };
+      if (slotId === 'right') return { yaw: 1.25, pitch: 0.50, dist: 4.2 };
+      if (slotId === 'strafe' || slotId === 'secondStrafe') return { yaw: -0.35, pitch: 0.88, dist: 3.9 };
+    }
+    if (slotId === 'frontLeft') return { yaw: -0.92, pitch: 0.44, dist: 3.95 };
+    if (slotId === 'frontRight') return { yaw: 0.92, pitch: 0.44, dist: 3.95 };
+    if (slotId === 'backLeft') return { yaw: -2.22, pitch: 0.44, dist: 3.95 };
+    if (slotId === 'backRight') return { yaw: 2.22, pitch: 0.44, dist: 3.95 };
+    return { yaw: 0.62, pitch: 0.56, dist: 4.45 };
+  }
+
+  function setCameraTarget(yaw, pitch, dist, force) {
+    R3D.tYaw = yaw;
+    R3D.tPitch = pitch;
+    R3D.tDist = dist;
+    if (force) {
+      R3D.yaw = yaw; R3D.pitch = pitch; R3D.dist = dist;
+      R3D.vYaw = 0; R3D.vPitch = 0; R3D.vDist = 0;
+    }
+  }
+
+  function shortestAngleDelta(from, to) {
+    var d = (to - from) % (Math.PI * 2);
+    if (d > Math.PI) d -= Math.PI * 2;
+    if (d < -Math.PI) d += Math.PI * 2;
+    return d;
+  }
+
+  function mountCanvas() {
+    var c = document.getElementById('robotCanvas');
+    if (!c) return;
+    R3D.canvas = c;
+    R3D.ctx = c.getContext('2d');
+    c.onpointerdown = function(e) {
+      R3D.dragging = true;
+      R3D.userDragged = true;
+      R3D.lastX = e.clientX;
+      R3D.lastY = e.clientY;
+      try { c.setPointerCapture(e.pointerId); } catch (err) {}
+    };
+    c.onpointermove = function(e) {
+      if (!R3D.dragging) return;
+      var dx = e.clientX - R3D.lastX;
+      var dy = e.clientY - R3D.lastY;
+      R3D.lastX = e.clientX;
+      R3D.lastY = e.clientY;
+      R3D.tYaw += dx * 0.011;
+      R3D.tPitch = Math.max(0.18, Math.min(1.42, R3D.tPitch + dy * 0.01));
+    };
+    c.onpointerup = c.onpointercancel = function() { R3D.dragging = false; };
+    c.onwheel = function(e) {
+      e.preventDefault();
+      R3D.userDragged = true;
+      R3D.tDist = Math.max(2.9, Math.min(6.4, R3D.tDist + e.deltaY * 0.0022));
+    };
+    if (!R3D.rafId) {
+      R3D.lastTime = performance.now();
+      R3D.rafId = requestAnimationFrame(renderLoop);
+    }
+  }
+
+  function unmountCanvas() {
+    R3D.canvas = null;
+    R3D.ctx = null;
+  }
+
+  function getWheelLayout(dtType, slots) {
+    var map = {};
+    (slots || []).forEach(function(s) { map[s.id] = s; });
+    var list = [];
+    if (dtType === 'mecanum') {
+      list.push({ id: 'frontLeft', x: 0.92, y: 0.24, z: 0.68, r: 0.30, w: 0.24, axis: 'x', roller: 1, slot: map.frontLeft });
+      list.push({ id: 'frontRight', x: -0.92, y: 0.24, z: 0.68, r: 0.30, w: 0.24, axis: 'x', roller: -1, slot: map.frontRight });
+      list.push({ id: 'backLeft', x: 0.92, y: 0.24, z: -0.68, r: 0.30, w: 0.24, axis: 'x', roller: -1, slot: map.backLeft });
+      list.push({ id: 'backRight', x: -0.92, y: 0.24, z: -0.68, r: 0.30, w: 0.24, axis: 'x', roller: 1, slot: map.backRight });
+    } else if (dtType === 'hdrive') {
+      list.push({ id: 'left', x: 0.92, y: 0.24, z: 0.0, r: 0.31, w: 0.22, axis: 'x', roller: 0, slot: map.left });
+      list.push({ id: 'right', x: -0.92, y: 0.24, z: 0.0, r: 0.31, w: 0.22, axis: 'x', roller: 0, slot: map.right });
+      if (map.secondStrafe && map.secondStrafe.active) {
+        list.push({ id: 'strafe', x: 0.0, y: 0.22, z: 0.34, r: 0.27, w: 0.20, axis: 'z', roller: 0, slot: map.strafe });
+        list.push({ id: 'secondStrafe', x: 0.0, y: 0.22, z: -0.34, r: 0.27, w: 0.20, axis: 'z', roller: 0, slot: map.secondStrafe });
+      } else {
+        list.push({ id: 'strafe', x: 0.0, y: 0.22, z: 0.0, r: 0.28, w: 0.22, axis: 'z', roller: 0, slot: map.strafe });
+      }
+    } else {
+      list.push({ id: 'frontLeft', x: 0.92, y: 0.24, z: 0.62, r: 0.30, w: 0.22, axis: 'x', roller: 0, slot: map.frontLeft });
+      list.push({ id: 'frontRight', x: -0.92, y: 0.24, z: 0.62, r: 0.30, w: 0.22, axis: 'x', roller: 0, slot: map.frontRight });
+      if (map.backLeft && map.backLeft.active) {
+        list.push({ id: 'backLeft', x: 0.92, y: 0.24, z: -0.62, r: 0.30, w: 0.22, axis: 'x', roller: 0, slot: map.backLeft });
+      }
+      if (map.backRight && map.backRight.active) {
+        list.push({ id: 'backRight', x: -0.92, y: 0.24, z: -0.62, r: 0.30, w: 0.22, axis: 'x', roller: 0, slot: map.backRight });
+      }
+    }
+    return list;
+  }
+
+  function renderLoop(now) {
+    var dt = Math.min(0.05, Math.max(0.001, (now - R3D.lastTime) / 1000));
+    R3D.lastTime = now;
+
+    if (R3D.canvas && R3D.ctx) {
+      // Smooth spring camera
+      if (R3D.autoSpinPreview && !R3D.dragging) {
+        R3D.tYaw += dt * 0.42;
+      }
+      var k = 7.5;
+      var dyaw = shortestAngleDelta(R3D.yaw, R3D.tYaw);
+      R3D.yaw += dyaw * (1 - Math.exp(-k * dt));
+      R3D.pitch += (R3D.tPitch - R3D.pitch) * (1 - Math.exp(-k * dt));
+      R3D.dist += (R3D.tDist - R3D.dist) * (1 - Math.exp(-k * dt));
+
+      // Advance chevron & wheel spin phases (both axes decrement phase so top rolls toward +Z forward / +X robot-left)
+      R3D.chevronPhase = (R3D.chevronPhase + dt * 1.45) % 1;
+      var wheels = getWheelLayout(R3D.drivetrainType, R3D.slots);
+      wheels.forEach(function(wh) {
+        var s = wh.slot;
+        var spd = 0;
+        if (R3D.mode === 'calibrate' && wh.id === R3D.activeSlotId) {
+          spd = (s && s.spinning) ? 5.2 : 1.8;
+        } else if (s && s.spinning) {
+          spd = Number(s.commandedPower || 0) * 9.0;
+        }
+        R3D.wheelPhase[wh.id] = (R3D.wheelPhase[wh.id] || 0) - dt * spd;
+      });
+
+      draw3DScene(wheels);
+    }
+
+    R3D.rafId = requestAnimationFrame(renderLoop);
+  }
+
+  function draw3DScene(wheels) {
+    var canvas = R3D.canvas;
+    var ctx = R3D.ctx;
+    var rect = canvas.getBoundingClientRect();
+    var w = Math.max(10, Math.round(rect.width));
+    var h = Math.max(10, Math.round(rect.height));
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle radial backdrop
+    var bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+    if (isDark) {
+      bgGrad.addColorStop(0, '#182236');
+      bgGrad.addColorStop(1, '#0b101b');
+    } else {
+      bgGrad.addColorStop(0, '#ffffff');
+      bgGrad.addColorStop(1, '#eef2f6');
+    }
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Camera basis (+Z is robot front, +X is robot left, -X is robot right, +Y is up)
+    var cy = Math.cos(R3D.yaw), sy = Math.sin(R3D.yaw);
+    var cp = Math.cos(R3D.pitch), sp = Math.sin(R3D.pitch);
+    // Note: in our world coords, +Z = forward, -X = left, +X = right, +Y = up
+    var camPos = [-Math.sin(R3D.yaw) * cp * R3D.dist, sp * R3D.dist + 0.32, Math.cos(R3D.yaw) * cp * R3D.dist];
+    var target = [0, 0.28, 0];
+    var forward = vNorm(vSub(target, camPos));
+    var right = vNorm(vCross(forward, [0, 1, 0]));
+    var up = vCross(right, forward);
+    var fov = Math.min(w, h) * 1.18;
+
+    function project(p) {
+      var rel = vSub(p, camPos);
+      var cz = vDot(rel, forward);
+      if (cz <= 0.15) return null;
+      var cx = vDot(rel, right);
+      var cy2 = vDot(rel, up);
+      return [w * 0.5 + (cx / cz) * fov, h * 0.52 - (cy2 / cz) * fov, cz];
+    }
+
+    var lightDir = vNorm([-0.45, 0.85, 0.55]);
+
+    // 1. Floor grid
+    ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.11)' : 'rgba(15, 23, 42, 0.065)';
+    ctx.lineWidth = 1;
+    var gLim = 2.4, gStep = 0.6;
+    for (var gi = -gLim; gi <= gLim + 0.01; gi += gStep) {
+      var a1 = project([gi, 0, -gLim]), b1 = project([gi, 0, gLim]);
+      if (a1 && b1) { ctx.beginPath(); ctx.moveTo(a1[0], a1[1]); ctx.lineTo(b1[0], b1[1]); ctx.stroke(); }
+      var a2 = project([-gLim, 0, gi]), b2 = project([gLim, 0, gi]);
+      if (a2 && b2) { ctx.beginPath(); ctx.moveTo(a2[0], a2[1]); ctx.lineTo(b2[0], b2[1]); ctx.stroke(); }
+    }
+
+    // Soft shadow polygon directly beneath chassis
+    var sh = [[-1.08, 0.002, -1.12], [1.08, 0.002, -1.12], [1.08, 0.002, 1.12], [-1.08, 0.002, 1.12]].map(project);
+    if (sh.every(Boolean)) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(sh[0][0], sh[0][1]);
+      for (var si = 1; si < 4; si++) ctx.lineTo(sh[si][0], sh[si][1]);
+      ctx.closePath();
+      ctx.fillStyle = isDark ? 'rgba(0, 0, 0, 0.48)' : 'rgba(15, 23, 42, 0.10)';
+      ctx.filter = 'blur(8px)';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Collect depth-sorted faces
+    var faces = [];
+    function pushQuad(pts, baseColor, strokeColor, alpha, bias) {
+      var proj = pts.map(project);
+      if (proj.some(function(p) { return !p; })) return;
+      // Backface / depth calc
+      var n = vNorm(vCross(vSub(pts[1], pts[0]), vSub(pts[2], pts[0])));
+      var center = [
+        (pts[0][0] + pts[1][0] + pts[2][0] + pts[3][0]) * 0.25,
+        (pts[0][1] + pts[1][1] + pts[2][1] + pts[3][1]) * 0.25,
+        (pts[0][2] + pts[1][2] + pts[2][2] + pts[3][2]) * 0.25
+      ];
+      var depth = (proj[0][2] + proj[1][2] + proj[2][2] + proj[3][2]) * 0.25 + (bias || 0);
+      var shade = 0.58 + 0.42 * Math.max(0, Math.abs(vDot(n, lightDir)));
+      faces.push({ proj: proj, color: shadeColor(baseColor, shade), stroke: strokeColor, depth: depth, alpha: alpha === undefined ? 1 : alpha });
+    }
+
+    function pushBox(x0, y0, z0, x1, y1, z1, colors, stroke) {
+      // top, bottom, front(+z), back(-z), left(-x), right(+x)
+      pushQuad([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], colors.top, stroke);
+      pushQuad([[x0, y0, z0], [x0, y0, z1], [x1, y0, z1], [x1, y0, z0]], colors.side, stroke);
+      pushQuad([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], colors.front || colors.side, stroke);
+      pushQuad([[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]], colors.side, stroke);
+      pushQuad([[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], colors.side, stroke);
+      pushQuad([[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], colors.side, stroke);
+    }
+
+    // Chassis rails + AlphaLib Red deck
+    var deckColor = '#dc2626';
+    var sideColor = isDark ? '#1e293b' : '#1f2937';
+    var deckEdge = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(17,24,39,0.14)';
+
+    if (R3D.drivetrainType === 'hdrive') {
+      // H-shaped chassis: left rail, right rail, seamless rear & front crossbars
+      pushBox(-0.78, 0.14, -0.98, -0.44, 0.56, 0.98, { top: deckColor, side: sideColor, front: '#111827' }, deckEdge);
+      pushBox(0.44, 0.14, -0.98, 0.78, 0.56, 0.98, { top: deckColor, side: sideColor, front: '#111827' }, deckEdge);
+      pushBox(-0.48, 0.24, -0.78, 0.48, 0.54, -0.58, { top: '#b91c1c', side: sideColor }, deckEdge);
+      pushBox(-0.48, 0.24, 0.64, 0.48, 0.56, 0.98, { top: deckColor, side: sideColor, front: '#111827' }, deckEdge);
+    } else {
+      // Solid beveled chassis
+      pushBox(-0.76, 0.14, -1.00, 0.76, 0.58, 1.00, { top: deckColor, side: sideColor, front: '#111827' }, deckEdge);
+      // Subtle center racing stripe on top
+      pushQuad([[-0.11, 0.585, -0.96], [0.11, 0.585, -0.96], [0.11, 0.585, 0.96], [-0.11, 0.585, 0.96]], '#fef2f2', null, 0.92, -0.02);
+    }
+
+    // Forward chevron arrow painted on front deck pointing toward +Z (stays clear of H-Drive bay!)
+    var fArrow = (R3D.drivetrainType === 'hdrive')
+      ? [
+          project([0, 0.568, 0.93]),
+          project([-0.20, 0.568, 0.71]),
+          project([0, 0.568, 0.77]),
+          project([0.20, 0.568, 0.71])
+        ]
+      : [
+          project([0, 0.59, 0.80]),
+          project([-0.26, 0.59, 0.38]),
+          project([0, 0.59, 0.50]),
+          project([0.26, 0.59, 0.38])
+        ];
+
+    // Wheels
+    var wheelSegs = 20;
+    var wheelOverlays = [];
+    wheels.forEach(function(wh) {
+      var s = wh.slot;
+      var isTarget = (R3D.mode === 'calibrate' && wh.id === R3D.activeSlotId);
+      var isSpinning = !!(s && s.spinning);
+      var isVerified = !!R3D.verifiedMap[wh.id];
+      var phase = R3D.wheelPhase[wh.id] || 0;
+      var tireBase = isTarget ? '#18181b' : '#111827';
+      var hubColor = isVerified ? '#16a34a' : (isTarget ? '#ef4444' : '#e5e7eb');
+      var stroke = isTarget ? 'rgba(239, 68, 68, 0.55)' : 'rgba(255, 255, 255, 0.08)';
+
+      var hw = wh.w * 0.5;
+      var ringA = [];
+      var ringB = [];
+      for (var i = 0; i < wheelSegs; i++) {
+        var ang = (i / wheelSegs) * Math.PI * 2 + phase;
+        var ca = Math.cos(ang) * wh.r;
+        var sa = Math.sin(ang) * wh.r;
+        if (wh.axis === 'x') {
+          ringA.push([wh.x - hw, wh.y + sa, wh.z + ca]);
+          ringB.push([wh.x + hw, wh.y + sa, wh.z + ca]);
+        } else {
+          // Strafe wheel oriented along lateral X axis
+          ringA.push([wh.x + ca, wh.y + sa, wh.z - hw]);
+          ringB.push([wh.x + ca, wh.y + sa, wh.z + hw]);
+        }
+      }
+
+      // Tread segments
+      for (var j = 0; j < wheelSegs; j++) {
+        var j2 = (j + 1) % wheelSegs;
+        var segColor = tireBase;
+        if (wh.roller !== 0) {
+          segColor = (j % 2 === 0) ? '#27272a' : '#3f3f46';
+        } else if (j % 2 === 0) {
+          segColor = '#1f2937';
+        }
+        pushQuad([ringA[j], ringA[j2], ringB[j2], ringB[j]], segColor, stroke);
+      }
+
+      // Wheel hub caps
+      var projA = ringA.map(project);
+      var projB = ringB.map(project);
+      if (projA.every(Boolean)) {
+        var dA = projA.reduce(function(acc, p) { return acc + p[2]; }, 0) / wheelSegs;
+        faces.push({ poly: projA, color: isDark ? '#1e293b' : '#27272a', stroke: hubColor, lineWidth: isTarget || isVerified ? 3 : 2, depth: dA, spokes: { cx: wh.x, cy: wh.y, cz: wh.z, r: wh.r * 0.64, axis: wh.axis, side: -hw, phase: phase, hubColor: hubColor } });
+      }
+      if (projB.every(Boolean)) {
+        var dB = projB.reduce(function(acc, p) { return acc + p[2]; }, 0) / wheelSegs;
+        faces.push({ poly: projB, color: isDark ? '#1e293b' : '#27272a', stroke: hubColor, lineWidth: isTarget || isVerified ? 3 : 2, depth: dB, spokes: { cx: wh.x, cy: wh.y, cz: wh.z, r: wh.r * 0.64, axis: wh.axis, side: hw, phase: phase, hubColor: hubColor } });
+      }
+
+      // Collect overlay info for glowing chevrons & labels
+      wheelOverlays.push({ wh: wh, isTarget: isTarget, isSpinning: isSpinning, isVerified: isVerified, s: s });
+    });
+
+    // Sort back-to-front
+    faces.sort(function(a, b) { return b.depth - a.depth; });
+
+    for (var fi = 0; fi < faces.length; fi++) {
+      var f = faces[fi];
+      ctx.save();
+      ctx.globalAlpha = f.alpha === undefined ? 1 : f.alpha;
+      ctx.beginPath();
+      if (f.proj) {
+        ctx.moveTo(f.proj[0][0], f.proj[0][1]);
+        for (var k2 = 1; k2 < f.proj.length; k2++) ctx.lineTo(f.proj[k2][0], f.proj[k2][1]);
+      } else {
+        ctx.moveTo(f.poly[0][0], f.poly[0][1]);
+        for (var k3 = 1; k3 < f.poly.length; k3++) ctx.lineTo(f.poly[k3][0], f.poly[k3][1]);
+      }
+      ctx.closePath();
+      ctx.fillStyle = f.color;
+      ctx.fill();
+      if (f.stroke) {
+        ctx.strokeStyle = f.stroke;
+        ctx.lineWidth = f.lineWidth || 1;
+        ctx.stroke();
+      }
+      if (f.spokes) {
+        var sp = f.spokes;
+        ctx.strokeStyle = sp.hubColor;
+        ctx.lineWidth = 2.4;
+        for (var arm = 0; arm < 4; arm++) {
+          var a = sp.phase + arm * Math.PI * 0.5;
+          var p0 = sp.axis === 'x' ? project([sp.cx + sp.side, sp.cy, sp.cz]) : project([sp.cx, sp.cy, sp.cz + sp.side]);
+          var p1 = sp.axis === 'x'
+            ? project([sp.cx + sp.side, sp.cy + Math.sin(a) * sp.r, sp.cz + Math.cos(a) * sp.r])
+            : project([sp.cx + Math.cos(a) * sp.r, sp.cy + Math.sin(a) * sp.r, sp.cz + sp.side]);
+          if (p0 && p1) {
+            ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    // Front bumper "LED eyes" on +Z face — only render when front face faces the camera!
+    var zFrontFace = R3D.drivetrainType === 'hdrive' ? 0.985 : 1.008;
+    if (camPos[2] > zFrontFace + 0.08) {
+      drawFrontEyes(project, zFrontFace, R3D.drivetrainType === 'hdrive' ? 0.40 : 0.38, ctx);
+    }
+
+    // Draw forward deck chevron arrow on top
+    if (fArrow.every(Boolean)) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(fArrow[0][0], fArrow[0][1]);
+      ctx.lineTo(fArrow[1][0], fArrow[1][1]);
+      ctx.lineTo(fArrow[2][0], fArrow[2][1]);
+      ctx.lineTo(fArrow[3][0], fArrow[3][1]);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Draw glowing flowing chevron arrows around active wheel(s)
+    wheelOverlays.forEach(function(ov) {
+      var wh = ov.wh;
+      var showChevrons = ov.isTarget || (R3D.mode === 'verify' && ov.isSpinning);
+      if (showChevrons) {
+        var dirSign = 1;
+        if (R3D.mode === 'verify' && ov.s && Number(ov.s.commandedPower || 0) < 0) dirSign = -1;
+        var chevColor = ov.isTarget ? '#ff3b3b' : '#22c55e';
+        var chevGlow = ov.isTarget ? 'rgba(239, 68, 68, 0.55)' : 'rgba(34, 197, 94, 0.55)';
+        var arrowCount = 5;
+        for (var ci = 0; ci < arrowCount; ci++) {
+          var t = ((ci / arrowCount) + R3D.chevronPhase) % 1;
+          var rad = wh.r + 0.055;
+          var tip, lWing, rWing;
+          if (wh.axis === 'x') {
+            // Forward (+Z): sweep rear-top -> front-top (tAng decreases); Reverse (-Z): sweep front-top -> rear-top (tAng increases)
+            var tAng = (dirSign >= 0) ? ((Math.PI - 0.35) - t * 2.2) : (0.35 + t * 2.2);
+            var py = wh.y + Math.sin(tAng) * rad;
+            var pz = wh.z + Math.cos(tAng) * rad;
+            var tangentY = (dirSign >= 0) ? -Math.cos(tAng) : Math.cos(tAng);
+            var tangentZ = (dirSign >= 0) ? Math.sin(tAng) : -Math.sin(tAng);
+            tip = project([wh.x, py + tangentY * 0.09, pz + tangentZ * 0.09]);
+            lWing = project([wh.x - 0.11, py - tangentY * 0.04, pz - tangentZ * 0.04]);
+            rWing = project([wh.x + 0.11, py - tangentY * 0.04, pz - tangentZ * 0.04]);
+          } else {
+            // Strafe Left (+X): sweep right-top -> left-top (sAng decreases); Strafe Right (-X): sweep left-top -> right-top (sAng increases)
+            var sAng = (dirSign >= 0) ? ((Math.PI - 0.35) - t * 2.2) : (0.35 + t * 2.2);
+            var sx = wh.x + Math.cos(sAng) * rad;
+            var sy2 = wh.y + Math.sin(sAng) * rad;
+            var tx = (dirSign >= 0) ? Math.sin(sAng) : -Math.sin(sAng);
+            var ty2 = (dirSign >= 0) ? -Math.cos(sAng) : Math.cos(sAng);
+            tip = project([sx + tx * 0.09, sy2 + ty2 * 0.09, wh.z]);
+            lWing = project([sx - tx * 0.04, sy2 - ty2 * 0.04, wh.z - 0.10]);
+            rWing = project([sx - tx * 0.04, sy2 - ty2 * 0.04, wh.z + 0.10]);
+          }
+          if (tip && lWing && rWing) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(lWing[0], lWing[1]);
+            ctx.lineTo(tip[0], tip[1]);
+            ctx.lineTo(rWing[0], rWing[1]);
+            ctx.strokeStyle = chevColor;
+            ctx.lineWidth = 4.2;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.shadowColor = chevGlow;
+            ctx.shadowBlur = 10;
+            ctx.stroke();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.6;
+            ctx.shadowBlur = 0;
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+
+      // Floating wheel pill label in verify mode or for active wheel
+      if (ov.isTarget || R3D.mode === 'verify') {
+        var lblPos = project([wh.x * 1.05, wh.y + wh.r + 0.25, wh.z]);
+        if (lblPos) {
+          var pwr = ov.s ? Number(ov.s.commandedPower || 0) : 0;
+          var txt = ov.isTarget
+            ? ((ov.s ? ov.s.label : wh.id) + (ov.isSpinning ? ' • SPINNING' : ''))
+            : (Math.abs(pwr) > 0.005 ? ((pwr >= 0 ? '+' : '') + pwr.toFixed(2)) : '');
+          if (txt) {
+            ctx.save();
+            ctx.font = '700 11px ' + getComputedStyle(document.body).fontFamily;
+            var tw = ctx.measureText(txt).width;
+            var bx = lblPos[0] - tw / 2 - 9;
+            var by = lblPos[1] - 11;
+            ctx.fillStyle = ov.isTarget ? '#dc2626' : 'rgba(15, 23, 42, 0.88)';
+            roundRect(ctx, bx, by, tw + 18, 22, 11);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(txt, lblPos[0], lblPos[1]);
+            ctx.restore();
+          }
+        }
+      }
+    });
+
+    // High-contrast "FRONT" beacon floating ahead of chassis
+    var frontTag = project([0, 0.34, 1.38]);
+    if (frontTag) {
+      ctx.save();
+      ctx.font = '800 10.5px ' + getComputedStyle(document.body).fontFamily;
+      var fw = ctx.measureText('FRONT').width;
+      ctx.fillStyle = isDark ? '#0f172a' : '#ffffff';
+      ctx.strokeStyle = isDark ? '#ef4444' : '#dc2626';
+      ctx.lineWidth = 1.6;
+      ctx.shadowColor = isDark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.14)';
+      ctx.shadowBlur = 8;
+      roundRect(ctx, frontTag[0] - fw / 2 - 9, frontTag[1] - 10, fw + 18, 20, 10);
+      ctx.fill(); ctx.shadowBlur = 0; ctx.stroke();
+      ctx.fillStyle = isDark ? '#fca5a5' : '#b91c1c';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('FRONT', frontTag[0], frontTag[1]);
+      ctx.restore();
+    }
+  }
+
+  function drawFrontEyes(project, zFace, yEye, ctx) {
+    var eyes = [-0.26, 0.26];
+    eyes.forEach(function(ex) {
+      var ep = project([ex, yEye, zFace]);
+      if (!ep) return;
+      var r = Math.max(4, Math.min(11, 28 / ep[2]));
+      ctx.save();
+      ctx.beginPath(); ctx.arc(ep[0], ep[1], r, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.beginPath(); ctx.arc(ep[0], ep[1] - r * 0.08, r * 0.45, 0, Math.PI * 2);
+      ctx.fillStyle = '#111827'; ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function shadeColor(hex, factor) {
+    if (!hex || hex.charAt(0) !== '#') return hex;
+    var r = parseInt(hex.slice(1, 3), 16);
+    var g = parseInt(hex.slice(3, 5), 16);
+    var b = parseInt(hex.slice(5, 7), 16);
+    r = Math.max(0, Math.min(255, Math.round(r * factor)));
+    g = Math.max(0, Math.min(255, Math.round(g * factor)));
+    b = Math.max(0, Math.min(255, Math.round(b * factor)));
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+
+  function sync3DState() {
+    if (!S.proc) return;
+    R3D.drivetrainType = S.proc.drivetrainType || 'mecanum';
+    R3D.slots = S.proc.slots || [];
+    R3D.verifiedMap = S.verifiedSlots;
+    var activeSlots = getActiveSlots();
+    if (S.screen === 'intro') {
+      R3D.mode = 'preview';
+      R3D.activeSlotId = null;
+      R3D.autoSpinPreview = true;
+    } else if (S.screen === 'calibrate') {
+      R3D.mode = 'calibrate';
+      R3D.autoSpinPreview = false;
+      var slot = activeSlots[S.wheelIndex];
+      R3D.activeSlotId = slot ? slot.id : null;
+    } else if (S.screen === 'verify') {
+      R3D.mode = 'verify';
+      R3D.autoSpinPreview = false;
+      R3D.activeSlotId = null;
+    } else {
+      R3D.mode = 'preview';
+      R3D.activeSlotId = null;
+      R3D.autoSpinPreview = false;
+    }
+  }
+
+  /* =========================================================
+     API HELPERS
+     ========================================================= */
+  function api(url, opts) {
+    return fetch(url, opts || {}).then(function(res) {
+      return res.text().then(function(txt) {
+        var data = {};
+        try { data = txt ? JSON.parse(txt) : {}; } catch (e) { data = { error: txt }; }
+        if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+        return data;
+      });
+    });
+  }
+
+  function showNotice(msg, isError) {
+    var bar = document.getElementById('noticeBar');
+    var txt = document.getElementById('noticeText');
+    if (!msg) { bar.className = 'notice'; return; }
+    bar.className = 'notice show' + (isError ? ' error' : '');
+    txt.textContent = msg;
+  }
+
+  function homeProcsSignature(st) {
+    var list = (st && st.procedures) || [];
+    return list.map(function(p) {
+      return [p.id || '', p.displayName || '', p.category || '', p.description || ''].join('|');
+    }).join(';;');
+  }
+
+  function refreshStatus() {
+    return api('/api/status').then(function(st) {
+      S.status = st;
+      renderHeader();
+      renderLogs();
+      if (S.screen === 'home') {
+        var sig = homeProcsSignature(st);
+        if (sig !== S.lastHomeProcsSig) {
+          S.lastHomeProcsSig = sig;
+          renderView();
+        }
+      }
+    }).catch(function() {
+      var pill = document.getElementById('statusPill');
+      pill.className = 'status-pill offline';
+      document.getElementById('statusText').textContent = 'Disconnected';
+    });
+  }
+
+  function sendAction(action, payload, opts) {
+    opts = opts || {};
+    if (!S.procId) return Promise.resolve(null);
+    return api('/api/procedures/' + encodeURIComponent(S.procId) + '/action', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: action, payload: payload || {} })
+    }).then(function(proc) {
+      S.proc = proc;
+      if (!opts.keepNotice) showNotice('');
+      sync3DState();
+      updateEstopArmed();
+      if (!opts.silentRender) renderView();
+      return proc;
+    }).catch(function(err) {
+      if (!opts.silentError) showNotice(err.message, true);
+      return null;
+    });
+  }
+
+  function fetchProcState(id) {
+    return api('/api/procedures/' + encodeURIComponent(id) + '/state').then(function(proc) {
+      S.proc = proc;
+      sync3DState();
+      updateEstopArmed();
+      return proc;
+    });
+  }
+
+  function getActiveSlots() {
+    if (!S.proc || !S.proc.slots) return [];
+    return S.proc.slots.filter(function(s) { return s.active; });
+  }
+
+  function stopHeartbeats() {
+    if (S.keepAliveTimer) { clearInterval(S.keepAliveTimer); S.keepAliveTimer = null; }
+    if (S.tickPollTimer) { clearInterval(S.tickPollTimer); S.tickPollTimer = null; }
+  }
+
+  function startSpinHeartbeats() {
+    stopHeartbeats();
+    S.keepAliveTimer = setInterval(function() {
+      sendAction('keepAlive', { durationMs: 1500 }, { silentRender: true, silentError: true, keepNotice: true });
+    }, 450);
+    S.tickPollTimer = setInterval(function() {
+      if (!S.procId) return;
+      fetchProcState(S.procId).then(function() {
+        var el = document.getElementById('liveTicks');
+        var slots = getActiveSlots();
+        var cur = slots[S.wheelIndex];
+        if (el && cur && cur.tickDelta !== undefined && cur.tickDelta !== null) {
+          el.textContent = (cur.tickDelta >= 0 ? '+' : '') + cur.tickDelta + ' ticks';
+        }
+        // If watchdog stopped motor externally, reflect it immediately
+        if (S.wheelPhase === 'spinning' && S.proc && S.proc.activeTest && S.proc.activeTest.mode === 'idle') {
+          stopHeartbeats();
+          S.wheelPhase = 'feedback';
+          S.feedbackSpun = true;
+          renderView();
+        }
+      }).catch(function() {});
+    }, 180);
+  }
+
+  function updateEstopArmed() {
+    var estop = document.getElementById('estopBtn');
+    if (!estop) return;
+    estop.style.display = S.screen === 'home' ? 'none' : 'inline-flex';
+    var spinning = S.proc && S.proc.activeTest && S.proc.activeTest.mode !== 'idle';
+    estop.className = 'pill pill-estop' + (spinning ? ' armed' : '');
+  }
+
+  /* =========================================================
+     HEADER & LOGS
+     ========================================================= */
+  function renderHeader() {
+    var st = S.status;
+    var titleEl = document.getElementById('headerTitle');
+    titleEl.textContent = (S.screen !== 'home' && S.proc) ? S.proc.displayName : 'Drivetrain Auto-Tuner';
+    if (st) {
+      document.getElementById('portChip').textContent = ':' + (st.port || 26456);
+      var pill = document.getElementById('statusPill');
+      var txt = document.getElementById('statusText');
+      var btn = document.getElementById('opmodeBtn');
+      if (st.hardwareReady) {
+        pill.className = 'status-pill ready';
+        txt.textContent = 'OpMode Running';
+        btn.textContent = 'Stop OpMode';
+        btn.className = 'pill pill-sm';
+        btn.disabled = false;
+      } else {
+        pill.className = 'status-pill';
+        txt.textContent = st.canControlOpMode ? 'OpMode Idle' : 'Waiting for DS';
+        btn.textContent = 'Start OpMode';
+        btn.className = 'pill pill-sm pill-good';
+        btn.disabled = !st.canControlOpMode;
+      }
+    }
+    updateEstopArmed();
+  }
+
+  function renderLogs() {
+    var logs = (S.status && S.status.logs) || [];
+    document.getElementById('logCount').textContent = String(logs.length);
+    var panel = document.getElementById('logPanel');
+    panel.innerHTML = '';
+    if (logs.length === 0) {
+      panel.innerHTML = '<div class="log-line">No activity yet.</div>';
+      return;
+    }
+    for (var i = logs.length - 1; i >= 0; i--) {
+      var d = document.createElement('div');
+      d.className = 'log-line';
+      d.textContent = logs[i];
+      panel.appendChild(d);
+    }
+  }
+
+  /* =========================================================
+     SCREENS
+     ========================================================= */
+  function renderView() {
+    var v = document.getElementById('view');
+    var needsCanvas = (S.screen === 'intro' || S.screen === 'calibrate' || S.screen === 'verify');
+    if (S.screen === 'home') {
+      unmountCanvas();
+      v.innerHTML = renderHome();
+    } else if (S.screen === 'setup') {
+      unmountCanvas();
+      v.innerHTML = renderStepper() + renderSetup();
+    } else if (S.screen === 'intro') {
+      v.innerHTML = renderStepper() + renderIntro();
+      mountCanvas(); sync3DState();
+    } else if (S.screen === 'calibrate') {
+      v.innerHTML = renderStepper() + renderCalibrate();
+      mountCanvas(); sync3DState();
+    } else if (S.screen === 'verify') {
+      v.innerHTML = renderStepper() + renderVerify();
+      mountCanvas(); sync3DState();
+    } else if (S.screen === 'complete') {
+      unmountCanvas();
+      v.innerHTML = renderStepper() + renderComplete();
+    }
+    if (!needsCanvas) unmountCanvas();
+    renderHeader();
+  }
+
+  function renderStepper() {
+    var steps = [
+      { id: 'setup', label: 'Setup' },
+      { id: 'calibrate', label: 'Directions' },
+      { id: 'verify', label: 'Verify' },
+      { id: 'complete', label: 'Export' }
+    ];
+    var order = { setup: 0, intro: 1, calibrate: 1, verify: 2, complete: 3 };
+    var cur = order[S.screen] || 0;
+    var html = '<div class="stepper">';
+    steps.forEach(function(st, i) {
+      if (i > 0) html += '<div class="step-sep"></div>';
+      var cls = 'step-chip' + (i === cur ? ' active' : (i < cur ? ' done' : ''));
+      html += '<button class="' + cls + '" onclick="AT.jumpStep(\'' + st.id + '\')">'
+        + '<span class="num">' + (i < cur ? '&#10003;' : (i + 1)) + '</span>'
+        + '<span>' + st.label + '</span></button>';
+    });
+    return html + '</div>';
+  }
+
+  function miniIcon(id) {
+    var col = '#dc2626';
+    if (id === 'mecanum') {
+      return '<svg width="34" height="34" viewBox="0 0 36 36" fill="none">'
+        + '<rect x="10" y="7" width="16" height="22" rx="4" stroke="' + col + '" stroke-width="2" fill="rgba(220,38,38,0.08)"/>'
+        + '<rect x="4" y="8" width="4" height="8" rx="1.5" fill="' + col + '"/>'
+        + '<rect x="28" y="8" width="4" height="8" rx="1.5" fill="' + col + '"/>'
+        + '<rect x="4" y="20" width="4" height="8" rx="1.5" fill="' + col + '"/>'
+        + '<rect x="28" y="20" width="4" height="8" rx="1.5" fill="' + col + '"/>'
+        + '<path d="M18 11l-3 5h6l-3-5z" fill="' + col + '"/></svg>';
+    }
+    if (id === 'hdrive') {
+      return '<svg width="34" height="34" viewBox="0 0 36 36" fill="none">'
+        + '<rect x="8" y="6" width="5" height="24" rx="2" fill="' + col + '"/>'
+        + '<rect x="23" y="6" width="5" height="24" rx="2" fill="' + col + '"/>'
+        + '<rect x="13" y="14" width="10" height="8" rx="2" stroke="' + col + '" stroke-width="2" fill="rgba(220,38,38,0.12)"/>'
+        + '<line x1="15" y1="18" x2="21" y2="18" stroke="' + col + '" stroke-width="2"/></svg>';
+    }
+    return '<svg width="34" height="34" viewBox="0 0 36 36" fill="none">'
+      + '<rect x="9" y="7" width="18" height="22" rx="4" stroke="' + col + '" stroke-width="2" fill="rgba(220,38,38,0.08)"/>'
+      + '<rect x="3" y="11" width="4" height="14" rx="1.5" fill="' + col + '"/>'
+      + '<rect x="29" y="11" width="4" height="14" rx="1.5" fill="' + col + '"/>'
+      + '<path d="M18 11l-3 5h6l-3-5z" fill="' + col + '"/></svg>';
+  }
+
+  function renderHome() {
+    var procs = (S.status && S.status.procedures) || [];
+    var cards = procs.map(function(p) {
+      var badge = p.id === 'mecanum' ? '4 Motors' : (p.id === 'hdrive' ? '3 or 4 Motors' : (p.id === 'tank' ? '2 or 4 Motors' : (p.category || 'Custom')));
+      return '<button class="proc-card" onclick="AT.openProcedure(\'' + esc(p.id) + '\')">'
+        + '<div class="proc-card-top">'
+        + '<div class="proc-icon">' + miniIcon(p.id) + '</div>'
+        + '<div class="arrow-circle">&#8599;</div>'
+        + '</div>'
+        + '<div><h3>' + esc(p.displayName) + '</h3>'
+        + '<p>' + esc(p.description || '') + '</p></div>'
+        + '<div class="meta-row">'
+        + '<span class="badge badge-red">' + esc(p.category || 'Drivetrain') + '</span>'
+        + '<span class="badge">' + esc(badge) + '</span>'
+        + '</div></button>';
+    }).join('');
+
+    return '<div class="screen">'
+      + '<div class="hero">'
+      + '<h1 class="hero-title">'
+      + '<span class="hero-alpha">AlphaTune'
+      + '<svg class="hero-swash" viewBox="0 0 180 10" fill="none"><path d="M3 7.5C45 1.5 110 1.5 177 6.5" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/></svg>'
+      + '</span>'
+      + '<span style="color:var(--muted);font-weight:500;font-size:0.62em;">for AlphaLib</span>'
+      + '</h1>'
+      + '<p class="hero-sub">Interactive, 3D-guided drivetrain calibration hosted right on your robot. Pick your drivetrain to generate a verified Java config in under two minutes.</p>'
+      + '</div>'
+      + '<div class="proc-grid">' + (cards || '<div class="card card-centered" style="text-align:center;">Connecting to AlphaTune server...</div>') + '</div>'
+      + '</div>';
+  }
+
+  function renderSetup() {
+    var p = S.proc;
+    var cfg = p.config || {};
+    var counts = p.supportedMotorCounts || [4];
+    var hwNames = p.availableMotors || [];
+
+    var countToggle = '';
+    if (counts.length > 1) {
+      countToggle = '<div style="display:flex;justify-content:center;margin-bottom:20px;">'
+        + '<div class="seg-pill">'
+        + counts.map(function(c) {
+            return '<button class="seg-opt' + (p.motorCount === c ? ' active' : '') + '" onclick="AT.setMotorCount(' + c + ')">' + c + ' Motors</button>';
+          }).join('')
+        + '</div></div>';
+    }
+
+    var fields = '<div class="fields-grid">' + getActiveSlots().map(function(slot) {
+      var key = slot.id + 'Name';
+      var val = cfg[key] || slot.name || '';
+      var friendlyLabel = (p.drivetrainType === 'tank' && p.motorCount === 2)
+        ? (slot.id === 'frontLeft' ? 'Left Motor' : 'Right Motor')
+        : (slot.label + ' Name');
+      var picker = '';
+      if (hwNames.length > 0) {
+        picker = '<select class="pick-select" aria-label="Pick detected motor" onchange="AT.pickMotorName(\'' + esc(key) + '\', this.value)">'
+          + '<option value="">Detected...</option>'
+          + hwNames.map(function(n) {
+              return '<option value="' + esc(n) + '"' + (n === val ? ' selected' : '') + '>' + esc(n) + '</option>';
+            }).join('')
+          + '</select>';
+      }
+      return '<div class="field">'
+        + '<label class="field-label" for="inp_' + esc(key) + '">'
+        + '<span>' + esc(friendlyLabel) + '</span>'
+        + '<span style="font-family:var(--mono);font-size:11px;color:var(--muted);">' + esc(slot.id) + '</span>'
+        + '</label>'
+        + '<div class="input-with-pick">'
+        + '<input class="input" id="inp_' + esc(key) + '" type="text" value="' + esc(val) + '" placeholder="HardwareMap name">'
+        + picker
+        + '</div></div>';
+    }).join('') + '</div>';
+
+    var discoveryBadge = hwNames.length > 0
+      ? '<span class="badge badge-green">' + hwNames.length + ' motors found in HardwareMap</span>'
+      : '<span class="badge badge-warn">Type names manually or start OpMode to auto-discover</span>';
+
+    return '<div class="screen card-wide">'
+      + '<h2 class="screen-title">' + esc(p.displayName.replace(' Drivetrain', '')) + ' Motor Names</h2>'
+      + '<p class="screen-sub">Enter the exact HardwareMap names for your drivetrain motors, or choose from the detected dropdown.</p>'
+      + '<div class="card">'
+      + '<div class="flex-between" style="margin-bottom:14px;">' + discoveryBadge
+      + '<button class="pill pill-sm" onclick="AT.refreshMotors()">&#8635; Refresh</button></div>'
+      + countToggle
+      + fields
+      + '<details class="advanced"><summary>Advanced Motor Settings (Brake / RunMode)</summary>'
+      + '<div class="adv-grid">'
+      + '<div class="field" style="margin-bottom:0;"><label class="field-label">Zero Power Behavior</label>'
+      + '<select class="select" id="inp_zpb">' + opt('BRAKE', cfg.zeroPowerBehavior) + opt('FLOAT', cfg.zeroPowerBehavior) + '</select></div>'
+      + '<div class="field" style="margin-bottom:0;"><label class="field-label">Run Mode</label>'
+      + '<select class="select" id="inp_mode">' + opt('RUN_WITHOUT_ENCODER', cfg.runMode) + opt('RUN_USING_ENCODER', cfg.runMode) + '</select></div>'
+      + '</div></details>'
+      + '<button class="pill pill-primary pill-lg" onclick="AT.submitSetup()">Submit &rarr;</button>'
+      + '</div></div>';
+  }
+
+  function renderIntro() {
+    var ready = !!S.proc.hardwareReady;
+    var count = getActiveSlots().length;
+    var hwPrompt = ready ? ''
+      : '<div class="notice show" style="margin-bottom:16px;">'
+        + '<span>Start the <strong>AlphaTune</strong> OpMode before spinning motors.</span>'
+        + (S.status && S.status.canControlOpMode
+            ? '<button class="pill pill-sm pill-good" onclick="AT.toggleOpMode()">Start OpMode</button>'
+            : '<span class="badge badge-warn">Start on Driver Station</span>')
+        + '</div>';
+
+    return '<div class="screen card-wide">'
+      + '<h2 class="screen-title">Motor Directions</h2>'
+      + '<p class="screen-sub">Each of your ' + count + ' drivetrain motors will spin one at a time. Watch the glowing red arrows on the 3D robot and tell AlphaTune whether the real wheel matched them or spun the opposite way.</p>'
+      + '<div class="canvas-card compact"><div class="canvas-wrap"><canvas class="robot3d" id="robotCanvas"></canvas></div>'
+      + '<div class="canvas-hud-top"><span class="badge badge-red">3D Preview</span>'
+      + '<button class="pill pill-sm" onclick="AT.resetCamera()">Reset View</button></div>'
+      + '<div class="canvas-hint">Drag to orbit &middot; Scroll to zoom</div></div>'
+      + hwPrompt
+      + '<div class="flex-row" style="justify-content:center;">'
+      + '<button class="pill" onclick="AT.jumpStep(\'setup\')">&larr; Back</button>'
+      + '<button class="pill pill-primary" style="min-width:220px;" onclick="AT.startCalibration()">Continue &rarr;</button>'
+      + '</div></div>';
+  }
+
+  function renderCalibrate() {
+    var slots = getActiveSlots();
+    if (S.wheelIndex >= slots.length) S.wheelIndex = 0;
+    var slot = slots[S.wheelIndex];
+    var ready = !!S.proc.hardwareReady;
+    var isStrafe = slot.expectedMotion === 'strafe_left';
+    var motionWord = isStrafe ? 'LEFT (+vy)' : 'FORWARD (+vx)';
+    var ticks = (slot.tickDelta !== undefined && slot.tickDelta !== null) ? ((slot.tickDelta >= 0 ? '+' : '') + slot.tickDelta + ' ticks') : '0 ticks';
+
+    var wheelPills = '<div class="wheel-pills">' + slots.map(function(s, i) {
+      var cls = 'wheel-pill' + (i === S.wheelIndex ? ' active' : '') + (S.verifiedSlots[s.id] ? ' done' : '');
+      return '<button class="' + cls + '" onclick="AT.selectWheel(' + i + ')">'
+        + (S.verifiedSlots[s.id] ? '&#10003; ' : (i + 1) + '. ') + esc(s.label) + '</button>';
+    }).join('') + '</div>';
+
+    var cardBody = '';
+    if (S.wheelPhase === 'ready') {
+      cardBody = '<div class="flex-between" style="margin-bottom:8px;">'
+        + '<h2 style="margin:0;font-size:25px;letter-spacing:-0.02em;">' + esc(slot.label) + '</h2>'
+        + '<span class="badge" style="font-family:var(--mono);">' + esc(slot.name) + '</span></div>'
+        + '<p style="margin:0 0 18px;color:var(--muted);line-height:1.55;">The <strong>' + esc(slot.label) + '</strong> motor will spin smoothly until you stop it. Watch the glowing red arrows on the 3D diagram showing which way pushes the robot <strong>' + motionWord + '</strong>.</p>'
+        + (!ready ? '<div class="notice show" style="margin-bottom:14px;"><span>OpMode is idle. Start AlphaTune to spin this motor.</span>'
+            + (S.status && S.status.canControlOpMode ? '<button class="pill pill-sm pill-good" onclick="AT.toggleOpMode()">Start</button>' : '') + '</div>' : '')
+        + '<div class="slider-wrap">'
+        + '<div class="slider-head"><span>Spin Power</span><code id="spinPct">' + Math.round(S.spinPower * 100) + '%</code></div>'
+        + '<input class="range" type="range" min="0.15" max="0.50" step="0.05" value="' + S.spinPower.toFixed(2) + '" oninput="AT.setSpinPower(this.value)">'
+        + '</div>'
+        + '<button class="pill pill-primary pill-lg mt-12" ' + (ready ? '' : 'disabled ') + 'onclick="AT.startWheelSpin()">Start Spinning</button>';
+    } else if (S.wheelPhase === 'spinning') {
+      cardBody = '<div class="spin-ring-box">'
+        + '<div class="spin-ring"></div>'
+        + '<h2 style="margin:4px 0 0;font-size:24px;">Spinning ' + esc(slot.label) + '</h2>'
+        + '<p style="margin:0;color:var(--muted);">Watch the wheel on your robot and compare it to the glowing red arrows on the 3D view.</p>'
+        + '<div class="flex-row" style="justify-content:center;margin-top:4px;">'
+        + '<span class="badge badge-red">' + Math.round(S.spinPower * 100) + '% raw FORWARD</span>'
+        + '<span class="badge" id="liveTicks" style="font-family:var(--mono);">' + esc(ticks) + '</span>'
+        + '</div>'
+        + '<button class="pill pill-primary pill-lg mt-16" onclick="AT.stopWheelSpin()">Stop Motor</button>'
+        + '</div>';
+    } else {
+      // feedback
+      var checkHtml = '<label class="check-row">'
+        + '<span>Did the ' + esc(slot.label) + ' motor spin?</span>'
+        + '<input type="checkbox" ' + (S.feedbackSpun ? 'checked ' : '') + 'onchange="AT.setFeedbackSpun(this.checked)">'
+        + '</label>';
+
+      if (!S.feedbackSpun) {
+        var fixKey = slot.id + 'Name';
+        cardBody = '<h2 style="margin:0 0 6px;font-size:22px;">Fix Motor Mapping</h2>'
+          + '<p style="margin:0 0 14px;color:var(--muted);line-height:1.45;">If the wrong wheel (or nothing) spun, update the HardwareMap name for <strong>' + esc(slot.label) + '</strong> and try again.</p>'
+          + checkHtml
+          + '<div class="field"><label class="field-label">' + esc(slot.label) + ' HardwareMap Name</label>'
+          + '<input class="input" id="quickFixName" type="text" value="' + esc(slot.name) + '"></div>'
+          + '<button class="pill pill-primary pill-lg" onclick="AT.saveQuickFix(\'' + esc(fixKey) + '\')">Save &amp; Retry Wheel</button>';
+      } else {
+        cardBody = '<h2 style="margin:0 0 6px;font-size:22px;">' + esc(slot.label) + ' Direction</h2>'
+          + '<p style="margin:0 0 14px;color:var(--muted);line-height:1.45;">Determine the ' + esc(slot.label.toLowerCase()) + ' motor direction relative to the glowing 3D arrows.</p>'
+          + checkHtml
+          + '<div style="font-size:13px;font-weight:700;color:var(--text-soft);margin-bottom:8px;">Which way did it spin?</div>'
+          + '<div class="choice-grid">'
+          + '<button class="choice-card' + (S.feedbackDir === 'FORWARD' ? ' selected' : '') + '" onclick="AT.setFeedbackDir(\'FORWARD\')">'
+          + '<strong>&#10003; Forward</strong><span>Matched the glowing red arrows</span></button>'
+          + '<button class="choice-card' + (S.feedbackDir === 'REVERSE' ? ' selected' : '') + '" onclick="AT.setFeedbackDir(\'REVERSE\')">'
+          + '<strong>&#8644; Reversed</strong><span>Opposite the glowing red arrows</span></button>'
+          + '</div>'
+          + '<button class="pill pill-primary pill-lg" ' + (S.feedbackDir ? '' : 'disabled ') + 'onclick="AT.confirmWheel()">'
+          + (S.wheelIndex === slots.length - 1 ? 'Finish Calibration &rarr;' : 'Confirm &amp; Next Wheel &rarr;') + '</button>'
+          + '<div style="text-align:center;margin-top:12px;">'
+          + '<button class="pill pill-sm" onclick="AT.retryWheel()">&#8635; Spin Again</button></div>';
+      }
+    }
+
+    return '<div class="screen"><div class="split-3d">'
+      + '<div class="canvas-card"><div class="canvas-wrap"><canvas class="robot3d" id="robotCanvas"></canvas></div>'
+      + '<div class="canvas-hud-top">'
+      + '<span class="badge badge-red">Step ' + (S.wheelIndex + 1) + ' of ' + slots.length + ' &middot; ' + esc(slot.label) + '</span>'
+      + '<button class="pill pill-sm" onclick="AT.resetCamera()">Reset View</button></div>'
+      + '<div class="canvas-hint">Drag to orbit &middot; Red arrows show ' + motionWord + '</div></div>'
+      + '<div class="card" style="display:flex;flex-direction:column;justify-content:center;">'
+      + wheelPills + cardBody + '</div></div></div>';
+  }
+
+  function renderVerify() {
+    var p = S.proc;
+    var cfg = p.config || {};
+    var holo = !!p.holonomic;
+    var ready = !!p.hardwareReady;
+    var dis = ready ? '' : 'disabled';
+    var maxSpd = Number(cfg.maxSpeed !== undefined ? cfg.maxSpeed : 1.0);
+    var sMul = Number(cfg.strafeMultiplier !== undefined ? cfg.strafeMultiplier : 1.0);
+
+    function driveBtn(key, icon, label, a, b, c, mode) {
+      var cls = 'drive-key' + (S.activeDriveKey === key ? ' active-key' : '');
+      return '<button type="button" class="' + cls + '" data-drive-key="' + key + '" ' + dis + ' '
+        + 'onpointerdown="AT.beginDrive(\'' + key + '\',' + a + ',' + b + ',' + c + ',\'' + mode + '\')" '
+        + 'onpointerup="AT.endDrive()" onpointerleave="AT.endDrive()" onpointercancel="AT.endDrive()">'
+        + '<span class="kicon">' + icon + '</span><span>' + label + '</span></button>';
+    }
+
+    var pad = '<div class="drive-grid">'
+      + driveBtn('ccw', '&#8634;', 'Turn CCW', 0, 0, S.driveSpeed, 'arcade')
+      + driveBtn('fwd', '&#8593;', 'Forward', S.driveSpeed, 0, 0, 'arcade')
+      + driveBtn('cw', '&#8635;', 'Turn CW', 0, 0, -S.driveSpeed, 'arcade');
+    if (holo) {
+      pad += driveBtn('sl', '&#8592;', 'Strafe L', 0, S.driveSpeed, 0, 'arcade')
+        + '<button type="button" class="drive-key stop-key" onclick="AT.endDrive()"><span class="kicon">&#9632;</span><span>STOP</span></button>'
+        + driveBtn('sr', '&#8594;', 'Strafe R', 0, -S.driveSpeed, 0, 'arcade');
+    } else {
+      pad += driveBtn('tl', '&#8598;', 'Left Only', S.driveSpeed, 0, 0, 'tank')
+        + '<button type="button" class="drive-key stop-key" onclick="AT.endDrive()"><span class="kicon">&#9632;</span><span>STOP</span></button>'
+        + driveBtn('tr', '&#8599;', 'Right Only', 0, S.driveSpeed, 0, 'tank');
+    }
+    pad += '<div></div>' + driveBtn('rev', '&#8595;', 'Reverse', -S.driveSpeed, 0, 0, 'arcade') + '<div></div></div>';
+
+    var strafeSlider = holo
+      ? '<div class="slider-wrap"><div class="slider-head"><span>strafeMultiplier</span><code id="lblStrafe">' + sMul.toFixed(2) + '</code></div>'
+        + '<input class="range" type="range" min="0.50" max="2.00" step="0.05" value="' + sMul.toFixed(2) + '" '
+        + 'oninput="document.getElementById(\'lblStrafe\').textContent=Number(this.value).toFixed(2)" '
+        + 'onchange="AT.updateTuning(\'strafeMultiplier\', this.value)"></div>'
+      : '';
+
+    return '<div class="screen"><div class="split-3d">'
+      + '<div class="canvas-card"><div class="canvas-wrap"><canvas class="robot3d" id="robotCanvas"></canvas></div>'
+      + '<div class="canvas-hud-top"><span class="badge badge-green">Live Wheel Vectors</span>'
+      + '<button class="pill pill-sm" onclick="AT.resetCamera()">Reset View</button></div>'
+      + '<div class="canvas-hint">Hold any direction button to verify real motion</div></div>'
+      + '<div class="card">'
+      + '<h2 style="margin:0 0 6px;font-size:23px;">Verify &amp; Tune</h2>'
+      + '<p style="margin:0 0 12px;color:var(--muted);font-size:13.5px;">Hold a direction button to confirm all wheels work together smoothly, then dial in speed scaling.</p>'
+      + (!ready ? '<div class="notice show" style="margin-bottom:12px;"><span>Start the AlphaTune OpMode to test driving.</span></div>' : '')
+      + '<div class="slider-wrap"><div class="slider-head"><span>Test Drive Power</span><code id="lblDriveSpd">' + Math.round(S.driveSpeed * 100) + '%</code></div>'
+      + '<input class="range" type="range" min="0.15" max="0.80" step="0.05" value="' + S.driveSpeed.toFixed(2) + '" oninput="AT.setDriveSpeed(this.value)"></div>'
+      + pad
+      + '<div class="slider-wrap"><div class="slider-head"><span>maxSpeed</span><code id="lblMaxSpd">' + maxSpd.toFixed(2) + '</code></div>'
+      + '<input class="range" type="range" min="0.10" max="1.00" step="0.05" value="' + maxSpd.toFixed(2) + '" '
+      + 'oninput="document.getElementById(\'lblMaxSpd\').textContent=Number(this.value).toFixed(2)" '
+      + 'onchange="AT.updateTuning(\'maxSpeed\', this.value)"></div>'
+      + strafeSlider
+      + '<div class="flex-row mt-16">'
+      + '<button class="pill" onclick="AT.jumpStep(\'calibrate\')">&larr; Directions</button>'
+      + '<button class="pill pill-primary" style="flex:1;" onclick="AT.jumpStep(\'complete\')">Complete &amp; Export Code &rarr;</button>'
+      + '</div></div></div></div>';
+  }
+
+  function renderComplete() {
+    var p = S.proc;
+    var cfg = p.config || {};
+    var body = '';
+    if (S.completeTab === 'values') {
+      var rows = '';
+      getActiveSlots().forEach(function(slot) {
+        rows += '<div class="val-row"><span class="val-key">' + esc(slot.id) + 'Name</span><span class="val-val">' + esc(slot.name) + '</span></div>';
+      });
+      getActiveSlots().forEach(function(slot) {
+        var isRev = slot.direction === 'REVERSE';
+        rows += '<div class="val-row"><span class="val-key">' + esc(slot.id) + 'Direction</span>'
+          + '<span class="badge ' + (isRev ? 'badge-red' : 'badge-green') + '" style="font-family:var(--mono);">' + esc(slot.direction) + '</span></div>';
+      });
+      rows += '<div class="val-row"><span class="val-key">zeroPowerBehavior</span><span class="val-val">' + esc(cfg.zeroPowerBehavior) + '</span></div>';
+      rows += '<div class="val-row"><span class="val-key">runMode</span><span class="val-val">' + esc(cfg.runMode) + '</span></div>';
+      rows += '<div class="val-row"><span class="val-key">maxSpeed</span><span class="val-val">' + esc(cfg.maxSpeed) + '</span></div>';
+      if (p.holonomic) {
+        rows += '<div class="val-row"><span class="val-key">strafeMultiplier</span><span class="val-val">' + esc(cfg.strafeMultiplier) + '</span></div>';
+      }
+      body = '<div class="val-grid">' + rows + '</div>';
+    } else {
+      body = '<div class="code-shell">'
+        + '<div class="code-head"><span>Constants.java</span>'
+        + '<button class="code-copy" id="copyBtn" onclick="AT.copyCode()">Copy</button></div>'
+        + '<pre class="code-box">' + highlightJava(p.javaCode || '') + '</pre>'
+        + '</div>';
+    }
+
+    return '<div class="screen card-wide">'
+      + '<div style="text-align:center;margin-bottom:8px;">'
+      + '<div style="width:46px;height:46px;border-radius:50%;background:var(--good-soft);border:1.5px solid var(--good-border);color:var(--good);font-size:22px;display:inline-flex;align-items:center;justify-content:center;">&#10003;</div>'
+      + '</div>'
+      + '<h2 class="screen-title">Complete</h2>'
+      + '<p class="screen-sub">Your ' + esc(p.displayName) + ' is calibrated and ready to paste into your Constants class.</p>'
+      + '<div class="card">'
+      + '<div class="tab-bar">'
+      + '<button class="tab-btn' + (S.completeTab === 'values' ? ' active' : '') + '" onclick="AT.setCompleteTab(\'values\')">&#8862; Values</button>'
+      + '<button class="tab-btn' + (S.completeTab === 'java' ? ' active' : '') + '" onclick="AT.setCompleteTab(\'java\')">&lt;/&gt; Java</button>'
+      + '</div>'
+      + body
+      + '</div>'
+      + '<div class="flex-row mt-16">'
+      + '<button class="pill" onclick="AT.jumpStep(\'verify\')">&larr; Verify Drive</button>'
+      + '<button class="pill pill-primary" style="flex:1;" onclick="AT.goHome()">Choose another tuner &rarr;</button>'
+      + '</div></div>';
+  }
+
+  function highlightJava(code) {
+    var escaped = esc(code);
+    return escaped
+      .replace(/(&quot;[^&]*&quot;)/g, '<span class="tk-str">$1</span>')
+      .replace(/\b(public|static|new)\b/g, '<span class="tk-kw">$1</span>')
+      .replace(/\b(MecanumConfig|HDriveConfig|TankConfig|DcMotorSimple|DcMotor|Direction|ZeroPowerBehavior|RunMode)\b/g, '<span class="tk-ty">$1</span>')
+      .replace(/\b(FORWARD|REVERSE|BRAKE|FLOAT|RUN_WITHOUT_ENCODER|RUN_USING_ENCODER)\b/g, '<span class="tk-en">$1</span>')
+      .replace(/\b(\d+\.\d+)\b/g, '<span class="tk-num">$1</span>');
+  }
+
+  function opt(val, cur) {
+    return '<option value="' + val + '"' + (val === cur ? ' selected' : '') + '>' + val + '</option>';
+  }
+
+  function esc(str) {
+    return String(str === undefined || str === null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  /* =========================================================
+     PUBLIC CONTROLLER
+     ========================================================= */
+  window.AT = {
+    toggleTheme: function() {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    },
+    clearNotice: function() { showNotice(''); },
+    toggleLogs: function() {
+      S.logsOpen = !S.logsOpen;
+      document.getElementById('logPanel').className = 'log-panel' + (S.logsOpen ? ' open' : '');
+    },
+    goHome: function() {
+      stopHeartbeats();
+      if (S.procId) sendAction('stopMotors', {}, { silentRender: true, silentError: true });
+      S.screen = 'home';
+      S.activeDriveKey = null;
+      showNotice('');
+      renderView();
+      refreshStatus();
+    },
+    openProcedure: function(id) {
+      stopHeartbeats();
+      S.procId = id;
+      S.wheelIndex = 0;
+      S.wheelPhase = 'ready';
+      S.verifiedSlots = {};
+      S.feedbackSpun = true;
+      S.feedbackDir = '';
+      S.completeTab = 'values';
+      S.screen = 'setup';
+      showNotice('');
+      fetchProcState(id).then(function() {
+        renderView();
+      }).catch(function(err) { showNotice(err.message, true); });
+    },
+    jumpStep: function(step) {
+      stopHeartbeats();
+      if (S.procId) sendAction('stopMotors', {}, { silentRender: true, silentError: true });
+      S.activeDriveKey = null;
+      S.screen = step;
+      S.wheelPhase = 'ready';
+      if (step === 'calibrate') {
+        var slots = getActiveSlots();
+        var sl = slots[S.wheelIndex];
+        var tgt = cameraTargetForSlot(sl ? sl.id : null, S.proc.drivetrainType);
+        setCameraTarget(tgt.yaw, tgt.pitch, tgt.dist, false);
+      } else if (step === 'verify' || step === 'intro') {
+        setCameraTarget(0.58, 0.56, 4.45, false);
+      }
+      renderView();
+    },
+    toggleOpMode: function() {
+      var path = (S.status && S.status.hardwareReady) ? '/api/opmode/stop' : '/api/opmode/start';
+      api(path, { method: 'POST' }).then(function(st) {
+        S.status = st;
+        renderHeader();
+        if (S.procId) return fetchProcState(S.procId).then(renderView);
+      }).catch(function(err) { showNotice(err.message, true); });
+    },
+    estop: function() {
+      stopHeartbeats();
+      S.activeDriveKey = null;
+      api('/api/emergency-stop', { method: 'POST' }).then(function(st) {
+        S.status = st;
+        if (S.wheelPhase === 'spinning') {
+          S.wheelPhase = 'feedback';
+          S.feedbackSpun = true;
+        }
+        if (S.procId) {
+          fetchProcState(S.procId).then(function() {
+            renderView();
+            showNotice('Emergency stop executed — all drive motors set to 0.', false);
+          });
+        } else {
+          renderHeader();
+        }
+      }).catch(function(err) { showNotice(err.message, true); });
+    },
+    refreshMotors: function() {
+      refreshStatus().then(function() {
+        if (S.procId) fetchProcState(S.procId).then(renderView);
+      });
+    },
+    setMotorCount: function(count) {
+      sendAction('configure', { motorCount: count });
+    },
+    pickMotorName: function(key, name) {
+      if (!name) return;
+      var inp = document.getElementById('inp_' + key);
+      if (inp) { inp.value = name; }
+    },
+    syncChipHighlight: function(key, value) {
+      var inp = document.getElementById('inp_' + key);
+      if (!inp || !inp.parentElement) return;
+      var chips = inp.parentElement.querySelectorAll('.hw-chip');
+      for (var i = 0; i < chips.length; i++) {
+        chips[i].className = 'hw-chip' + (chips[i].textContent === value ? ' selected' : '');
+      }
+    },
+    submitSetup: function() {
+      var payload = { motorCount: S.proc.motorCount };
+      getActiveSlots().forEach(function(slot) {
+        var key = slot.id + 'Name';
+        var inp = document.getElementById('inp_' + key);
+        if (inp) payload[key] = inp.value;
+      });
+      var zpb = document.getElementById('inp_zpb');
+      var mode = document.getElementById('inp_mode');
+      if (zpb) payload.zeroPowerBehavior = zpb.value;
+      if (mode) payload.runMode = mode.value;
+      sendAction('configure', payload).then(function(ok) {
+        if (!ok) return;
+        S.screen = 'intro';
+        setCameraTarget(0.58, 0.56, 4.45, false);
+        renderView();
+      });
+    },
+    startCalibration: function() {
+      S.wheelIndex = 0;
+      S.wheelPhase = 'ready';
+      S.feedbackSpun = true;
+      S.feedbackDir = '';
+      S.screen = 'calibrate';
+      var slots = getActiveSlots();
+      var sl = slots[0];
+      var tgt = cameraTargetForSlot(sl ? sl.id : null, S.proc.drivetrainType);
+      setCameraTarget(tgt.yaw, tgt.pitch, tgt.dist, false);
+      renderView();
+    },
+    selectWheel: function(idx) {
+      stopHeartbeats();
+      sendAction('stopMotors', {}, { silentRender: true, silentError: true });
+      S.wheelIndex = idx;
+      S.wheelPhase = 'ready';
+      S.feedbackSpun = true;
+      S.feedbackDir = '';
+      var sl = getActiveSlots()[idx];
+      var tgt = cameraTargetForSlot(sl ? sl.id : null, S.proc.drivetrainType);
+      setCameraTarget(tgt.yaw, tgt.pitch, tgt.dist, false);
+      renderView();
+    },
+    setSpinPower: function(v) {
+      S.spinPower = Number(v);
+      var lbl = document.getElementById('spinPct');
+      if (lbl) lbl.textContent = Math.round(S.spinPower * 100) + '%';
+    },
+    startWheelSpin: function() {
+      var sl = getActiveSlots()[S.wheelIndex];
+      if (!sl) return;
+      S.wheelPhase = 'spinning';
+      S.feedbackDir = '';
+      sendAction('spinMotor', {
+        slot: sl.id,
+        power: S.spinPower,
+        durationMs: 1500,
+        rawDirection: true
+      }).then(function(ok) {
+        if (!ok) {
+          S.wheelPhase = 'ready';
+          renderView();
+          return;
+        }
+        startSpinHeartbeats();
+      });
+    },
+    stopWheelSpin: function() {
+      stopHeartbeats();
+      sendAction('stopMotors', {}, { silentRender: true }).then(function() {
+        S.wheelPhase = 'feedback';
+        S.feedbackSpun = true;
+        renderView();
+      });
+    },
+    retryWheel: function() {
+      S.wheelPhase = 'ready';
+      S.feedbackSpun = true;
+      renderView();
+    },
+    setFeedbackSpun: function(checked) {
+      S.feedbackSpun = !!checked;
+      renderView();
+    },
+    setFeedbackDir: function(dir) {
+      S.feedbackDir = dir;
+      renderView();
+    },
+    saveQuickFix: function(key) {
+      var inp = document.getElementById('quickFixName');
+      if (!inp) return;
+      var payload = {};
+      payload[key] = inp.value;
+      sendAction('configure', payload).then(function(ok) {
+        if (!ok) return;
+        S.wheelPhase = 'ready';
+        S.feedbackSpun = true;
+        renderView();
+      });
+    },
+    confirmWheel: function() {
+      var slots = getActiveSlots();
+      var sl = slots[S.wheelIndex];
+      if (!sl || !S.feedbackDir) return;
+      sendAction('setDirection', { slot: sl.id, direction: S.feedbackDir }).then(function(ok) {
+        if (!ok) return;
+        S.verifiedSlots[sl.id] = true;
+        if (S.wheelIndex < slots.length - 1) {
+          S.wheelIndex += 1;
+          S.wheelPhase = 'ready';
+          S.feedbackSpun = true;
+          S.feedbackDir = '';
+          var next = slots[S.wheelIndex];
+          var tgt = cameraTargetForSlot(next.id, S.proc.drivetrainType);
+          setCameraTarget(tgt.yaw, tgt.pitch, tgt.dist, false);
+          renderView();
+        } else {
+          S.screen = 'verify';
+          setCameraTarget(0.58, 0.56, 4.45, false);
+          renderView();
+        }
+      });
+    },
+    setDriveSpeed: function(v) {
+      S.driveSpeed = Number(v);
+      var lbl = document.getElementById('lblDriveSpd');
+      if (lbl) lbl.textContent = Math.round(S.driveSpeed * 100) + '%';
+    },
+    beginDrive: function(key, a, b, c, mode) {
+      if (!S.proc || !S.proc.hardwareReady) return;
+      S.activeDriveKey = key;
+      var payload = mode === 'tank'
+        ? { driveMode: 'tank', left: a, right: b, durationMs: 1200 }
+        : { vx: a, vy: b, omega: c, durationMs: 1200 };
+      sendAction('testDrive', payload, { silentRender: true }).then(function(ok) {
+        if (!ok) return;
+        startDriveHighlight();
+        clearInterval(S.keepAliveTimer);
+        S.keepAliveTimer = setInterval(function() {
+          sendAction('keepAlive', { durationMs: 1200 }, { silentRender: true, silentError: true, keepNotice: true });
+        }, 400);
+      });
+    },
+    endDrive: function() {
+      if (!S.activeDriveKey && (!S.proc || !S.proc.activeTest || S.proc.activeTest.mode === 'idle')) return;
+      stopHeartbeats();
+      S.activeDriveKey = null;
+      sendAction('stopMotors', {}, { silentRender: true, silentError: true }).then(startDriveHighlight);
+    },
+    updateTuning: function(key, val) {
+      var payload = {};
+      payload[key] = Number(val);
+      sendAction('updateTuning', payload, { silentRender: true });
+    },
+    resetCamera: function() {
+      if (S.screen === 'calibrate') {
+        var sl = getActiveSlots()[S.wheelIndex];
+        var tgt = cameraTargetForSlot(sl ? sl.id : null, S.proc.drivetrainType);
+        setCameraTarget(tgt.yaw, tgt.pitch, tgt.dist, false);
+      } else {
+        setCameraTarget(0.58, 0.56, 4.45, false);
+      }
+    },
+    setCompleteTab: function(tab) {
+      S.completeTab = tab;
+      renderView();
+    },
+    copyCode: function() {
+      var text = (S.proc && S.proc.javaCode) || '';
+      var btn = document.getElementById('copyBtn');
+      function done() {
+        if (btn) { btn.textContent = 'Copied!'; setTimeout(function() { btn.textContent = 'Copy'; }, 1400); }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(fallback);
+      } else {
+        fallback();
+      }
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    }
+  };
+
+  function startDriveHighlight() {
+    if (S.screen !== 'verify') return;
+    var btns = document.querySelectorAll('.drive-key[data-drive-key]');
+    for (var i = 0; i < btns.length; i++) {
+      var dk = btns[i].getAttribute('data-drive-key');
+      btns[i].className = 'drive-key' + (S.activeDriveKey && dk === S.activeDriveKey ? ' active-key' : '');
+    }
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' || (e.key === ' ' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT')) {
+      if (e.key === ' ') e.preventDefault();
+      if (S.screen !== 'home') AT.estop();
+    }
+  });
+
+  /* =========================================================
+     INTERACTIVE FLAME-BASED BACKGROUND (Hive-Vision-inspired)
+     ========================================================= */
+  (function initFlameBackground() {
+    var canvas = document.getElementById('flameBgCanvas');
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var vw = 0, vh = 0, dpr = 1;
+    var mouse = { x: -9999, y: -9999, active: false };
+    var SPOT_RADIUS = 130;
+    var COL_STEP = 36;
+    var ROW_STEP = 36;
+
+    function resize() {
+      vw = window.innerWidth;
+      vh = window.innerHeight;
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(vw * dpr);
+      canvas.height = Math.round(vh * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    // Minimalist crisp flame silhouette outline (pointed top with slight organic curve)
+    function drawFlamePath(x, y, size, sway) {
+      var h = size;
+      var w = size * 0.64;
+      var tipX = x + sway;
+      var tipY = y - h * 0.66;
+      ctx.beginPath();
+      ctx.moveTo(x, y + h * 0.56);
+      // Right outer contour rising to flame tip
+      ctx.bezierCurveTo(
+        x + w * 0.96, y + h * 0.44,
+        x + w * 0.88, y - h * 0.14,
+        tipX, tipY
+      );
+      // Left outer contour curving back down with subtle lick shoulder
+      ctx.bezierCurveTo(
+        x - w * 0.40, y - h * 0.24,
+        x - w * 0.92, y + h * 0.02,
+        x, y + h * 0.56
+      );
+      ctx.closePath();
+    }
+
+    window.addEventListener('resize', resize);
+    window.addEventListener('mousemove', function(e) {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      mouse.active = true;
+    });
+    window.addEventListener('mouseleave', function() {
+      mouse.active = false;
+    });
+    document.addEventListener('mouseleave', function() {
+      mouse.active = false;
+    });
+
+    function frame(now) {
+      var t = reducedMotion ? 0 : now * 0.001;
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+      ctx.clearRect(0, 0, vw, vh);
+
+      var row = 0;
+      for (var y = -ROW_STEP * 0.5; y <= vh + ROW_STEP; y += ROW_STEP) {
+        var offsetX = (row % 2 === 0) ? 0 : COL_STEP * 0.5;
+        for (var x = -COL_STEP + offsetX; x <= vw + COL_STEP; x += COL_STEP) {
+          var prox = 0;
+          if (mouse.active) {
+            var dx = x - mouse.x;
+            var dy = y - mouse.y;
+            var distSq = dx * dx + dy * dy;
+            if (distSq < SPOT_RADIUS * SPOT_RADIUS) {
+              prox = 1 - Math.sqrt(distSq) / SPOT_RADIUS;
+            }
+          }
+
+          // Completely idle outside cursor radius; tiny gentle sway only inside spotlight
+          var sway = (prox > 0 && !reducedMotion)
+            ? Math.sin(t * 2.4 + x * 0.04 + y * 0.05) * (prox * 1.4)
+            : 0;
+          var size = 13.0;
+
+          drawFlamePath(x, y, size, sway);
+          if (prox > 0) {
+            var alpha = (isDark ? 0.075 : 0.085) + prox * (isDark ? 0.305 : 0.295);
+            var r = Math.round(220 + prox * 29);
+            var g = Math.round(38 + prox * 77);
+            var b = Math.round(38 - prox * 16);
+            ctx.strokeStyle = 'rgba(' + r + ',' + g + ',' + b + ',' + alpha.toFixed(3) + ')';
+            ctx.lineWidth = 0.8 + prox * 0.45;
+          } else {
+            ctx.strokeStyle = isDark
+              ? 'rgba(255, 255, 255, 0.075)'
+              : 'rgba(120, 40, 40, 0.085)';
+            ctx.lineWidth = 0.8;
+          }
+          ctx.stroke();
+        }
+        row++;
+      }
+
+      if (!reducedMotion) {
+        requestAnimationFrame(frame);
+      }
+    }
+
+    resize();
+    if (reducedMotion) {
+      window.addEventListener('mousemove', function() { frame(performance.now()); });
+      window.addEventListener('mouseleave', function() { frame(performance.now()); });
+      window.addEventListener('resize', function() { frame(performance.now()); });
+      frame(performance.now());
+    } else {
+      requestAnimationFrame(frame);
+    }
+  })();
+
+  // Boot
+  renderView();
+  refreshStatus();
+  S.statusTimer = setInterval(refreshStatus, 2000);
+})();
+</script>
+</body>
+</html>

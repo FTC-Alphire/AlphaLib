@@ -1,0 +1,13 @@
+TODO:
+AlphaHybrid
+BangBang
+LowPassFilter
+Interpolation
+
+Test:
+Slew
+
+Ideas:
+PF, PID, P and PIDF controllers
+Mecanum, Tank, HDrive, prebuilt code. tunable like pp
+holdpose mecanum with pp
