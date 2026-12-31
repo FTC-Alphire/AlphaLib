@@ -93,4 +93,29 @@ public class LowPassFilterTest {
 
         assertEquals(5.0, filter.estimate(5.0), EPS);
     }
+
+    @Test
+    public void supportsAlphaGetterSetterAndResetHelpers() {
+        LowPassFilter filter = new LowPassFilter(0.5);
+        assertEquals(0.5, filter.getAlpha(), EPS);
+        assertEquals(0.0, filter.getLastEstimate(), EPS);
+
+        assertEquals(5.0, filter.estimate(10.0), EPS);
+        assertEquals(5.0, filter.getLastEstimate(), EPS);
+
+        filter.reset();
+        assertEquals(0.0, filter.getLastEstimate(), EPS);
+
+        filter.reset(12.0);
+        assertEquals(12.0, filter.getLastEstimate(), EPS);
+        assertEquals(10.0, filter.estimate(8.0), EPS);
+
+        filter.reset(Double.NaN);
+        assertEquals(0.0, filter.getLastEstimate(), EPS);
+
+        filter.setAlpha(2.0);
+        assertEquals(1.0, filter.getAlpha(), EPS);
+        filter.setAlpha(Double.NEGATIVE_INFINITY);
+        assertEquals(0.0, filter.getAlpha(), EPS);
+    }
 }

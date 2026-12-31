@@ -87,13 +87,17 @@ public class TunerRegistryTest {
     }
 
     @Test
-    public void defaultRegistryContainsAllThreeDrivetrainTunersInOrder() {
+    public void defaultRegistryContainsAllSevenBuiltInTunersInOrder() {
         TunerRegistry registry = new TunerRegistry();
         List<TunerProcedure> all = registry.getAll();
-        assertEquals(3, all.size());
+        assertEquals(7, all.size());
         assertEquals("mecanum", all.get(0).getId());
         assertEquals("hdrive", all.get(1).getId());
         assertEquals("tank", all.get(2).getId());
+        assertEquals("alphahybrid", all.get(3).getId());
+        assertEquals("pid", all.get(4).getId());
+        assertEquals("feedforward", all.get(5).getId());
+        assertEquals("bangbang", all.get(6).getId());
     }
 
     @Test
@@ -106,7 +110,7 @@ public class TunerRegistryTest {
         JsonObject state = registry.get("mecanum").getState(new TunerContext());
         assertEquals("Custom Mecanum", state.get("displayName").getAsString());
         assertEquals("fl_custom", state.getAsJsonObject("config").get("frontLeftName").getAsString());
-        assertEquals(4, registry.getAll().size());
+        assertEquals(8, registry.getAll().size());
     }
 
     @Test

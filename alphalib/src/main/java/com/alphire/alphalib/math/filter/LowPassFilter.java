@@ -64,4 +64,50 @@ public class LowPassFilter implements Filter{
     public double estimateSafe(double measurement) {
         return estimate(measurement);
     }
+
+    /**
+     * Returns the current smoothing coefficient {@code alpha} in {@code [0.0, 1.0]}.
+     *
+     * @return smoothing coefficient
+     */
+    public double getAlpha() {
+        return Filter.sanitizeAlpha(alpha);
+    }
+
+    /**
+     * Updates the smoothing coefficient {@code alpha}.
+     *
+     * <p>Values outside {@code [0.0, 1.0]} are clamped and non-finite values fall
+     * back to {@code 0.0} (pass-through).
+     *
+     * @param alpha weight given to the previous estimate
+     */
+    public void setAlpha(double alpha) {
+        this.alpha = Filter.sanitizeAlpha(alpha);
+    }
+
+    /**
+     * Returns the most recent filtered estimate (or {@code 0.0} if corrupted).
+     *
+     * @return last valid estimate
+     */
+    public double getLastEstimate() {
+        return Filter.sanitizeFinite(lastEstimate, 0.0);
+    }
+
+    /**
+     * Resets the stored estimate to {@code 0.0}.
+     */
+    public void reset() {
+        lastEstimate = 0.0;
+    }
+
+    /**
+     * Resets the stored estimate to {@code initialEstimate} (or {@code 0.0} if non-finite).
+     *
+     * @param initialEstimate seed estimate value
+     */
+    public void reset(double initialEstimate) {
+        lastEstimate = Filter.sanitizeFinite(initialEstimate, 0.0);
+    }
 }

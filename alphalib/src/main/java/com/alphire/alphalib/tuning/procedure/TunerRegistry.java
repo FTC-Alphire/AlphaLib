@@ -1,5 +1,7 @@
 package com.alphire.alphalib.tuning.procedure;
 
+import com.alphire.alphalib.tuning.controller.ControllerTuner;
+import com.alphire.alphalib.tuning.controller.ControllerType;
 import com.alphire.alphalib.tuning.drivetrain.HDriveTuner;
 import com.alphire.alphalib.tuning.drivetrain.MecanumTuner;
 import com.alphire.alphalib.tuning.drivetrain.TankTuner;
@@ -41,6 +43,10 @@ public class TunerRegistry {
             register(new MecanumTuner());
             register(new HDriveTuner());
             register(new TankTuner());
+            register(new ControllerTuner(ControllerType.ALPHA_HYBRID));
+            register(new ControllerTuner(ControllerType.PID));
+            register(new ControllerTuner(ControllerType.FEEDFORWARD));
+            register(new ControllerTuner(ControllerType.BANG_BANG));
         }
     }
 

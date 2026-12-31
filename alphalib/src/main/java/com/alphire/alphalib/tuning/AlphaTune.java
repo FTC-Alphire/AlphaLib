@@ -369,6 +369,20 @@ public class AlphaTune {
         }
         status.add("availableMotors", motorsArr);
 
+        JsonArray crServosArr = new JsonArray();
+        for (String name : context.getAvailableCrServoNames()) {
+            crServosArr.add(name);
+        }
+        status.add("availableCrServos", crServosArr);
+
+        JsonArray analogArr = new JsonArray();
+        for (String name : context.getAvailableAnalogInputNames()) {
+            analogArr.add(name);
+        }
+        status.add("availableAnalogInputs", analogArr);
+
+        status.addProperty("batteryVoltage", context.getBatteryVoltage());
+
         JsonArray procsArr = new JsonArray();
         for (TunerProcedure proc : registry.getAll()) {
             JsonObject p = new JsonObject();

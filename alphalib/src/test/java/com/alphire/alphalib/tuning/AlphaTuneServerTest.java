@@ -74,8 +74,11 @@ public class AlphaTuneServerTest {
         HttpResult status = request("GET", "/api/status", null);
         assertEquals(200, status.code);
         JsonObject statusJson = new JsonParser().parse(status.body).getAsJsonObject();
-        assertEquals(3, statusJson.getAsJsonArray("procedures").size());
+        assertEquals(7, statusJson.getAsJsonArray("procedures").size());
         assertEquals(4, statusJson.getAsJsonArray("availableMotors").size());
+        assertTrue(statusJson.has("availableCrServos"));
+        assertTrue(statusJson.has("availableAnalogInputs"));
+        assertTrue(statusJson.has("batteryVoltage"));
         assertTrue(statusJson.get("hardwareReady").getAsBoolean());
     }
 
@@ -111,6 +114,34 @@ public class AlphaTuneServerTest {
                 "{\"action\":\"spinMotor\",\"payload\":{\"slot\":\"frontLeft\"}}"
         );
         assertEquals(409, conflict.code);
+    }
+
+    @Test
+    public void pidElevatorInchesStaysInTuningOverHttpAnd50HzLoop() throws Exception {
+        request("POST", "/api/procedures/pid/action",
+                "{\"action\":\"configure\",\"payload\":{\"mechanismType\":\"ELEVATOR\",\"unit\":\"INCHES\","
+                        + "\"actuators\":[{\"actuatorKind\":\"DC_MOTOR\",\"name\":\"frontLeft\",\"direction\":\"FORWARD\",\"modelId\":\"gobilda_19_2\",\"motorToMechanismRatio\":1.0}]}}");
+        request("POST", "/api/procedures/pid/action", "{\"action\":\"setZero\",\"payload\":{}}");
+        fl.currentPosition = 0;
+        request("POST", "/api/procedures/pid/action", "{\"action\":\"setLimit1\",\"payload\":{}}");
+        fl.currentPosition = 200;
+        request("POST", "/api/procedures/pid/action", "{\"action\":\"setLimit2\",\"payload\":{}}");
+        request("POST", "/api/procedures/pid/action",
+                "{\"action\":\"updateGains\",\"payload\":{\"kP\":0.2,\"target\":1.5}}");
+        request("POST", "/api/procedures/pid/action",
+                "{\"action\":\"startTuning\",\"payload\":{\"target\":1.5}}");
+
+        for (int i = 0; i < 15; i++) {
+            Thread.sleep(20);
+            alphaTune.onOpModeLoop();
+            fl.currentPosition += (int) Math.round(fl.power * 15.0);
+        }
+
+        HttpResult st = request("GET", "/api/procedures/pid/state", null);
+        JsonObject live = new JsonParser().parse(st.body).getAsJsonObject().getAsJsonObject("live");
+        assertEquals("tuning", live.get("activeMode").getAsString());
+        assertEquals("PID", live.get("phase").getAsString());
+        assertTrue(new JsonParser().parse(st.body).getAsJsonObject().getAsJsonArray("telemetryHistory").size() >= 5);
     }
 
     private HttpResult request(String method, String path, String jsonBody) throws IOException {

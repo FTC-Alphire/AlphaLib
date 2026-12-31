@@ -177,13 +177,13 @@
     background: var(--good); border-color: var(--good); color: #fff;
     box-shadow: 0 4px 14px rgba(22, 163, 74, 0.22);
   }
-  .pill-good:hover:not(:disabled) { filter: brightness(0.94); }
+  button.pill.pill-good:hover:not(:disabled) { background: #15803d; border-color: #15803d; color: #fff; }
   .pill-estop {
     background: #dc2626; border-color: #b91c1c; color: #fff;
     padding: 8px 16px; font-size: 12.5px; letter-spacing: 0.04em;
     box-shadow: 0 4px 14px rgba(220, 38, 38, 0.3);
   }
-  .pill-estop:hover { background: #991b1b; }
+  button.pill.pill-estop:hover:not(:disabled) { background: #991b1b; border-color: #7f1d1d; color: #fff; }
   .pill-estop.armed { animation: estopPulse 1.15s ease-in-out infinite; }
   @keyframes estopPulse {
     0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
@@ -200,7 +200,7 @@
   /* Main Container */
   main.stage {
     flex: 1; display: flex; flex-direction: column; align-items: center;
-    padding: 20px 24px 64px; width: 100%; max-width: 1180px; margin: 0 auto;
+    padding: 20px 24px 88px; width: 100%; max-width: 1180px; margin: 0 auto;
   }
   .screen { width: 100%; animation: screenIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
   @keyframes screenIn {
@@ -210,14 +210,14 @@
 
   /* Step Indicator */
   .stepper {
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    margin-bottom: 18px; flex-wrap: wrap;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    margin-bottom: 18px; flex-wrap: nowrap; overflow-x: auto; max-width: 100%;
   }
   .step-chip {
-    display: inline-flex; align-items: center; gap: 7px;
-    padding: 6px 13px; border-radius: 9999px; border: 1px solid transparent;
-    background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 600;
-    cursor: pointer; transition: all 0.15s ease;
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 10px; border-radius: 9999px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s ease; white-space: nowrap; flex-shrink: 0;
   }
   .step-chip:hover { color: var(--text); background: var(--surface); }
   .step-chip .num {
@@ -229,7 +229,7 @@
   .step-chip.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
   .step-chip.active .num { background: var(--accent); color: #fff; }
   .step-chip.done .num { background: var(--good); color: #fff; }
-  .step-sep { width: 18px; height: 1px; background: var(--border); }
+  .step-sep { width: 10px; height: 1px; background: var(--border); flex-shrink: 0; }
 
   /* Cards */
   .card {
@@ -251,9 +251,9 @@
   .input-with-pick { display: flex; gap: 6px; align-items: center; }
   .input-with-pick .input { flex: 1; min-width: 0; padding: 9px 12px; font-size: 14px; }
   .pick-select {
-    width: 112px; flex-shrink: 0; padding: 9px 8px; border-radius: 10px;
+    width: 96px; flex-shrink: 0; padding: 9px 6px; border-radius: 10px;
     border: 1.5px solid var(--border); background: var(--surface); color: var(--text-soft);
-    font-family: var(--mono); font-size: 11.5px; cursor: pointer; outline: none;
+    font-family: var(--mono); font-size: 11px; cursor: pointer; outline: none;
   }
   .pick-select:focus { border-color: var(--accent); }
 
@@ -553,6 +553,148 @@
   .mt-12 { margin-top: 12px; }
   .mt-16 { margin-top: 16px; }
   .mt-20 { margin-top: 20px; }
+
+  /* Controller Tuner UI */
+  .cat-tabs-wrap { display: flex; justify-content: center; margin: 0 auto 24px; }
+  .section-label {
+    font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); margin: 16px 0 8px;
+  }
+  .mech-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+  .mech-card {
+    text-align: left; padding: 12px 14px; border-radius: 14px;
+    border: 1.5px solid var(--border); background: var(--bg);
+    cursor: pointer; display: flex; flex-direction: column; gap: 4px;
+    transition: all 0.14s ease;
+  }
+  .mech-card:hover { border-color: var(--accent-border); background: var(--accent-soft); }
+  .mech-card.selected {
+    border-color: var(--accent); background: var(--accent-soft);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+  .mech-card strong { font-size: 13.5px; color: var(--text); }
+  .mech-card span { font-size: 11.5px; color: var(--muted); }
+
+  .actuator-list { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+  .actuator-card {
+    border: 1.5px solid var(--border); border-radius: 16px;
+    padding: 14px 16px; background: var(--bg);
+  }
+  .actuator-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .actuator-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 10px 12px;
+  }
+  .dir-toggle {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 9999px; font-size: 12px; font-weight: 700;
+    border: 1.5px solid var(--border); background: var(--bg-elevated); cursor: pointer;
+    font-family: var(--mono);
+  }
+  .dir-toggle.rev { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
+  .dir-toggle.fwd { border-color: var(--good-border); background: var(--good-soft); color: var(--good); }
+
+  .enc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .enc-card {
+    text-align: left; padding: 13px 14px; border-radius: 14px;
+    border: 1.5px solid var(--border); background: var(--bg); cursor: pointer;
+    display: flex; flex-direction: column; gap: 4px; transition: all 0.14s ease;
+  }
+  .enc-card:hover:not(:disabled) { border-color: var(--accent-border); background: var(--accent-soft); }
+  .enc-card.selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 3px var(--accent-glow); }
+  .enc-card:disabled { opacity: 0.45; cursor: not-allowed; }
+  .enc-card strong { font-size: 13.5px; color: var(--text); }
+  .enc-card span { font-size: 11.5px; color: var(--muted); }
+
+  .preview-strip {
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+    padding: 12px 16px; border-radius: 14px;
+    background: var(--surface); border: 1px solid var(--border);
+    font-family: var(--mono); font-size: 12.5px; margin-top: 12px;
+  }
+
+  /* Limit Calibration */
+  .cal-big {
+    text-align: center; padding: 18px 14px; border-radius: 16px;
+    background: var(--canvas-bg); border: 1px solid var(--border); margin-bottom: 14px;
+  }
+  .cal-big-val { font-family: var(--mono); font-size: 38px; font-weight: 800; color: var(--accent); line-height: 1.1; }
+  .cal-big-sub { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .limit-track-wrap { padding: 18px 12px 12px; }
+  .limit-track {
+    position: relative; height: 12px; border-radius: 9999px;
+    background: var(--surface); border: 1px solid var(--border);
+  }
+  .limit-track-fill {
+    position: absolute; top: 0; bottom: 0; border-radius: 9999px;
+    background: rgba(22, 163, 74, 0.25); border: 1px solid var(--good-border);
+  }
+  .limit-pin {
+    position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%;
+    transform: translate(-50%, -50%); border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  }
+  .limit-pin.cur { background: var(--accent); width: 18px; height: 18px; z-index: 3; }
+  .limit-pin.zero { background: #3b82f6; z-index: 2; }
+  .limit-pin.lim { background: var(--good); z-index: 2; }
+  .cal-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 14px 0; }
+  .cal-step-btn {
+    padding: 13px 14px; border-radius: 14px; border: 1.5px solid var(--border);
+    background: var(--bg); cursor: pointer; text-align: left;
+    display: flex; flex-direction: column; gap: 3px; transition: all 0.14s ease;
+  }
+  .cal-step-btn:hover:not(:disabled) { border-color: var(--accent-border); background: var(--accent-soft); }
+  .cal-step-btn.done { border-color: var(--good-border); background: var(--good-soft); }
+  .cal-step-btn strong { font-size: 13.5px; }
+  .cal-step-btn span { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+  /* Live Tuning Dashboard */
+  .tune-shell { width: 100%; max-width: 1140px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  .graph-card {
+    background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 20px;
+    padding: 16px 18px; box-shadow: var(--shadow-md);
+  }
+  .graph-wrap { position: relative; width: 100%; height: 270px; margin-top: 10px; }
+  canvas#tuneGraph { width: 100%; height: 100%; display: block; border-radius: 12px; background: var(--canvas-bg); border: 1px solid var(--border); }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 10px; margin-top: 12px; }
+  .kpi-box {
+    padding: 9px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border);
+  }
+  .kpi-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .kpi-val { font-family: var(--mono); font-size: 17px; font-weight: 800; color: var(--text); margin-top: 2px; }
+  .kpi-val.target { color: #3b82f6; }
+  .kpi-val.measured { color: var(--accent); }
+  .kpi-val.good { color: var(--good); }
+  .gains-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px 14px; }
+  .gain-field { display: flex; flex-direction: column; gap: 4px; }
+  .gain-field label { font-size: 12px; font-weight: 700; color: var(--text-soft); display: flex; justify-content: space-between; gap: 6px; }
+  .gain-field small { font-family: var(--mono); font-size: 10.5px; color: var(--muted); font-weight: 500; }
+  .gain-field .input { padding: 8px 11px; font-family: var(--mono); font-size: 13.5px; }
+  .target-bar {
+    display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap;
+    padding: 14px 16px; border-radius: 16px; background: var(--bg-elevated);
+    border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+  }
+  .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+
+  /* How to Tune Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(15, 23, 42, 0.56); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+  }
+  .modal-card {
+    width: min(680px, 100%); max-height: 86vh; overflow-y: auto;
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    border-radius: 22px; box-shadow: var(--shadow-lg); padding: 22px 24px;
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .modal-head h3 { margin: 0; font-size: 20px; }
+  .modal-body h4 { margin: 14px 0 6px; font-size: 14px; color: var(--accent); }
+  .modal-body p, .modal-body li { font-size: 13.5px; line-height: 1.55; color: var(--text-soft); }
+  .modal-body ol, .modal-body ul { margin: 6px 0 10px; padding-left: 20px; }
+  .tk-cm { color: #64748b; font-style: italic; }
 </style>
 </head>
 <body>
@@ -640,7 +782,18 @@
     lastHomeProcsSig: '',
     keepAliveTimer: null,
     tickPollTimer: null,
-    statusTimer: null
+    statusTimer: null,
+    homeCategory: 'Drivetrain',
+    ctrlScreen: 'setup', // setup | encoder | limits | tune | export
+    ctrlDraft: null,
+    ctrlPollTimer: null,
+    ctrlKeepAliveTimer: null,
+    ctrlGraphPaused: false,
+    ctrlShowPower: true,
+    ctrlJogPower: 0.25,
+    ctrlPulsePower: 0.25,
+    ctrlGuideOpen: false,
+    ctrlExportTab: 'values'
   };
 
   /* =========================================================
@@ -1327,6 +1480,8 @@
   function stopHeartbeats() {
     if (S.keepAliveTimer) { clearInterval(S.keepAliveTimer); S.keepAliveTimer = null; }
     if (S.tickPollTimer) { clearInterval(S.tickPollTimer); S.tickPollTimer = null; }
+    if (S.ctrlPollTimer) { clearInterval(S.ctrlPollTimer); S.ctrlPollTimer = null; }
+    if (S.ctrlKeepAliveTimer) { clearInterval(S.ctrlKeepAliveTimer); S.ctrlKeepAliveTimer = null; }
   }
 
   function startSpinHeartbeats() {
@@ -1358,7 +1513,11 @@
     var estop = document.getElementById('estopBtn');
     if (!estop) return;
     estop.style.display = S.screen === 'home' ? 'none' : 'inline-flex';
-    var spinning = S.proc && S.proc.activeTest && S.proc.activeTest.mode !== 'idle';
+    var spinning = false;
+    if (S.proc) {
+      if (S.proc.activeTest && S.proc.activeTest.mode !== 'idle') spinning = true;
+      if (S.proc.live && S.proc.live.activeMode && S.proc.live.activeMode !== 'idle') spinning = true;
+    }
     estop.className = 'pill pill-estop' + (spinning ? ' armed' : '');
   }
 
@@ -1411,12 +1570,23 @@
   /* =========================================================
      SCREENS
      ========================================================= */
+  function isCtrlProc() {
+    return S.proc && S.proc.category === 'Controllers';
+  }
+
   function renderView() {
     var v = document.getElementById('view');
-    var needsCanvas = (S.screen === 'intro' || S.screen === 'calibrate' || S.screen === 'verify');
+    var needsCanvas = S.screen !== 'home' && !isCtrlProc()
+      && (S.screen === 'intro' || S.screen === 'calibrate' || S.screen === 'verify');
     if (S.screen === 'home') {
       unmountCanvas();
       v.innerHTML = renderHome();
+    } else if (isCtrlProc()) {
+      unmountCanvas();
+      v.innerHTML = renderControllerView();
+      if (S.ctrlScreen === 'tune') {
+        drawTuneGraph();
+      }
     } else if (S.screen === 'setup') {
       unmountCanvas();
       v.innerHTML = renderStepper() + renderSetup();
@@ -1459,6 +1629,25 @@
 
   function miniIcon(id) {
     var col = '#dc2626';
+    if (id === 'alphahybrid') {
+      return '<svg width="34" height="34" viewBox="0 0 36 36" fill="none">'
+        + '<path d="M5 24l6-12 6 8 6-10 8 14" stroke="' + col + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'
+        + '<line x1="5" y1="14" x2="31" y2="14" stroke="#3b82f6" stroke-width="2" stroke-dasharray="3 3"/></svg>';
+    }
+    if (id === 'pid') {
+      return '<svg width="34" height="34" viewBox="0 0 36 36" fill="none">'
+        + '<path d="M5 26C10 26 11 10 17 11C22 12 22 19 31 18" stroke="' + col + '" stroke-width="2.5" stroke-linecap="round"/>'
+        + '<line x1="5" y1="18" x2="31" y2="18" stroke="#3b82f6" stroke-width="1.8" stroke-dasharray="3 3"/></svg>';
+    }
+    if (id === 'feedforward') {
+      return '<svg width="34" height="34" viewBox="0 0 36 36" fill="none">'
+        + '<path d="M5 24h8l8-12h10" stroke="' + col + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'
+        + '<circle cx="13" cy="24" r="2.5" fill="#3b82f6"/><circle cx="21" cy="12" r="2.5" fill="#3b82f6"/></svg>';
+    }
+    if (id === 'bangbang') {
+      return '<svg width="34" height="34" viewBox="0 0 36 36" fill="none">'
+        + '<path d="M5 25h7V11h8v14h7V11h4" stroke="' + col + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    }
     if (id === 'mecanum') {
       return '<svg width="34" height="34" viewBox="0 0 36 36" fill="none">'
         + '<rect x="10" y="7" width="16" height="22" rx="4" stroke="' + col + '" stroke-width="2" fill="rgba(220,38,38,0.08)"/>'
@@ -1484,8 +1673,28 @@
 
   function renderHome() {
     var procs = (S.status && S.status.procedures) || [];
-    var cards = procs.map(function(p) {
-      var badge = p.id === 'mecanum' ? '4 Motors' : (p.id === 'hdrive' ? '3 or 4 Motors' : (p.id === 'tank' ? '2 or 4 Motors' : (p.category || 'Custom')));
+    var cats = [];
+    procs.forEach(function(p) {
+      var cat = p.category || 'Drivetrain';
+      if (cats.indexOf(cat) === -1) cats.push(cat);
+    });
+    if (cats.length > 0 && cats.indexOf(S.homeCategory) === -1) {
+      S.homeCategory = cats[0];
+    }
+    var tabHtml = cats.length > 1
+      ? '<div class="cat-tabs-wrap"><div class="seg-pill">'
+        + cats.map(function(cat) {
+            return '<button class="seg-opt' + (S.homeCategory === cat ? ' active' : '') + '" onclick="AT.setHomeCategory(\'' + esc(cat) + '\')">' + esc(cat) + '</button>';
+          }).join('')
+        + '</div></div>'
+      : '';
+
+    var filtered = procs.filter(function(p) { return (p.category || 'Drivetrain') === S.homeCategory; });
+    var cards = filtered.map(function(p) {
+      var badge = p.id === 'mecanum' ? '4 Motors'
+        : (p.id === 'hdrive' ? '3 or 4 Motors'
+        : (p.id === 'tank' ? '2 or 4 Motors'
+        : (p.category === 'Controllers' ? 'Live Graph + Export' : (p.category || 'Custom'))));
       return '<button class="proc-card" onclick="AT.openProcedure(\'' + esc(p.id) + '\')">'
         + '<div class="proc-card-top">'
         + '<div class="proc-icon">' + miniIcon(p.id) + '</div>'
@@ -1507,8 +1716,9 @@
       + '</span>'
       + '<span style="color:var(--muted);font-weight:500;font-size:0.62em;">for AlphaLib</span>'
       + '</h1>'
-      + '<p class="hero-sub">Interactive, 3D-guided drivetrain calibration hosted right on your robot. Pick your drivetrain to generate a verified Java config in under two minutes.</p>'
+      + '<p class="hero-sub">Interactive drivetrain and controller calibration hosted right on your robot. Pick a category below to tune with live telemetry and export Java code.</p>'
       + '</div>'
+      + tabHtml
       + '<div class="proc-grid">' + (cards || '<div class="card card-centered" style="text-align:center;">Connecting to AlphaTune server...</div>') + '</div>'
       + '</div>';
   }
@@ -1798,10 +2008,11 @@
   function highlightJava(code) {
     var escaped = esc(code);
     return escaped
+      .replace(/(\/\/[^\n]*)/g, '<span class="tk-cm">$1</span>')
       .replace(/(&quot;[^&]*&quot;)/g, '<span class="tk-str">$1</span>')
-      .replace(/\b(public|static|new)\b/g, '<span class="tk-kw">$1</span>')
-      .replace(/\b(MecanumConfig|HDriveConfig|TankConfig|DcMotorSimple|DcMotor|Direction|ZeroPowerBehavior|RunMode)\b/g, '<span class="tk-ty">$1</span>')
-      .replace(/\b(FORWARD|REVERSE|BRAKE|FLOAT|RUN_WITHOUT_ENCODER|RUN_USING_ENCODER)\b/g, '<span class="tk-en">$1</span>')
+      .replace(/\b(public|static|final|new|return|if|boolean|double)\b/g, '<span class="tk-kw">$1</span>')
+      .replace(/\b(MecanumConfig|HDriveConfig|TankConfig|AlphaHybrid|AlphaHybridConfig|ControlMode|PIDController|Feedforward|BangBang|DcMotorSimple|DcMotor|Direction|ZeroPowerBehavior|RunMode|String)\b/g, '<span class="tk-ty">$1</span>')
+      .replace(/\b(FORWARD|REVERSE|BRAKE|FLOAT|RUN_WITHOUT_ENCODER|RUN_USING_ENCODER|UNIDIRECTIONAL_VELOCITY|BIDIRECTIONAL_VELOCITY|POSITION|true|false)\b/g, '<span class="tk-en">$1</span>')
       .replace(/\b(\d+\.\d+)\b/g, '<span class="tk-num">$1</span>');
   }
 
@@ -1815,9 +2026,1017 @@
   }
 
   /* =========================================================
+     CONTROLLER TUNER WIZARD (AlphaHybrid / PID / Feedforward / Bang-Bang)
+     ========================================================= */
+  function initCtrlDraft(proc) {
+    var m = proc.mechanism || {};
+    var e = proc.encoder || {};
+    var acts = (proc.actuators || []).map(function(a) {
+      return {
+        actuatorKind: a.actuatorKind || 'DC_MOTOR',
+        name: a.name || '',
+        direction: a.direction || 'FORWARD',
+        modelId: a.modelId || 'gobilda_19_2',
+        customCpr: a.customCpr !== undefined ? a.customCpr : 28.0,
+        customFreeSpeedRpm: a.customFreeSpeedRpm !== undefined ? a.customFreeSpeedRpm : 6000.0,
+        motorToMechanismRatio: a.motorToMechanismRatio !== undefined ? a.motorToMechanismRatio : 1.0
+      };
+    });
+    if (acts.length === 0) {
+      acts.push({ actuatorKind: 'DC_MOTOR', name: 'motor1', direction: 'FORWARD', modelId: 'gobilda_19_2', customCpr: 28, customFreeSpeedRpm: 6000, motorToMechanismRatio: 1.0 });
+    }
+    S.ctrlDraft = {
+      mechanismType: m.mechanismType || 'SHOOTER',
+      unit: m.unit || 'RPM',
+      useSpoolDiameter: m.useSpoolDiameter !== undefined ? !!m.useSpoolDiameter : true,
+      spoolDiameter: m.spoolDiameter !== undefined ? m.spoolDiameter : 1.5,
+      travelPerRev: m.travelPerRev !== undefined ? m.travelPerRev : 4.7124,
+      allowReverseBraking: m.allowReverseBraking !== undefined ? !!m.allowReverseBraking : true,
+      actuators: acts,
+      encoderKind: e.encoderKind || 'MOTOR_INTERNAL',
+      internalEncoderSlot: e.internalEncoderSlot || 'ALL_ACTIVE',
+      externalEncoderName: e.externalEncoderName || '',
+      externalEncoderModelId: e.externalEncoderModelId || 'rev_through_bore_quad',
+      externalCustomCpr: e.externalCustomCpr !== undefined ? e.externalCustomCpr : 8192.0,
+      analogMaxVoltage: e.analogMaxVoltage !== undefined ? e.analogMaxVoltage : 3.3,
+      externalEncoderRatio: e.externalEncoderRatio !== undefined ? e.externalEncoderRatio : 1.0,
+      externalEncoderReversed: !!e.externalEncoderReversed
+    };
+  }
+
+  function ctrlPayloadFromDraft() {
+    var d = S.ctrlDraft;
+    return {
+      mechanismType: d.mechanismType,
+      unit: d.unit,
+      useSpoolDiameter: d.useSpoolDiameter,
+      spoolDiameter: Number(d.spoolDiameter),
+      travelPerRev: Number(d.travelPerRev),
+      allowReverseBraking: d.allowReverseBraking,
+      actuators: d.actuators.map(function(a) {
+        return {
+          actuatorKind: a.actuatorKind,
+          name: a.name,
+          direction: a.direction,
+          modelId: a.modelId,
+          customCpr: Number(a.customCpr),
+          customFreeSpeedRpm: Number(a.customFreeSpeedRpm),
+          motorToMechanismRatio: Number(a.motorToMechanismRatio)
+        };
+      }),
+      encoderKind: d.encoderKind,
+      internalEncoderSlot: d.internalEncoderSlot,
+      externalEncoderName: d.externalEncoderName,
+      externalEncoderModelId: d.externalEncoderModelId,
+      externalCustomCpr: Number(d.externalCustomCpr),
+      analogMaxVoltage: Number(d.analogMaxVoltage),
+      externalEncoderRatio: Number(d.externalEncoderRatio),
+      externalEncoderReversed: d.externalEncoderReversed
+    };
+  }
+
+  function renderCtrlStepper() {
+    var mech = S.ctrlDraft ? getCatalogMech(S.ctrlDraft.mechanismType) : null;
+    var isPos = mech ? !!mech.isPosition : !!(S.proc && S.proc.mechanism && S.proc.mechanism.isPosition);
+    var steps = isPos
+      ? [
+          { id: 'setup', label: 'Actuators' },
+          { id: 'encoder', label: 'Encoder & Ratios' },
+          { id: 'limits', label: 'Zero & Limits' },
+          { id: 'tune', label: 'Live Tuning' },
+          { id: 'export', label: 'Export Code' }
+        ]
+      : [
+          { id: 'setup', label: 'Actuators' },
+          { id: 'encoder', label: 'Encoder & Ratios' },
+          { id: 'tune', label: 'Live Tuning' },
+          { id: 'export', label: 'Export Code' }
+        ];
+    var cur = 0;
+    steps.forEach(function(st, i) { if (st.id === S.ctrlScreen) cur = i; });
+    var html = '<div class="stepper">';
+    steps.forEach(function(st, i) {
+      if (i > 0) html += '<div class="step-sep"></div>';
+      var cls = 'step-chip' + (i === cur ? ' active' : (i < cur ? ' done' : ''));
+      html += '<button class="' + cls + '" onclick="AT.ctrlJump(\'' + st.id + '\')">'
+        + '<span class="num">' + (i < cur ? '&#10003;' : (i + 1)) + '</span>'
+        + '<span>' + st.label + '</span></button>';
+    });
+    return html + '</div>';
+  }
+
+  function renderControllerView() {
+    if (!S.ctrlDraft) initCtrlDraft(S.proc);
+    var body = '';
+    if (S.ctrlScreen === 'setup') body = renderCtrlSetup();
+    else if (S.ctrlScreen === 'encoder') body = renderCtrlEncoder();
+    else if (S.ctrlScreen === 'limits') body = renderCtrlLimits();
+    else if (S.ctrlScreen === 'tune') body = renderCtrlTune();
+    else if (S.ctrlScreen === 'export') body = renderCtrlExport();
+    return renderCtrlStepper() + body + (S.ctrlGuideOpen ? renderCtrlGuideModal() : '');
+  }
+
+  function getCatalogMech(id) {
+    var list = (S.proc.catalog && S.proc.catalog.mechanisms) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return list[0] || { id: 'SHOOTER', displayName: 'Shooter', isPosition: false, defaultUnit: 'RPM', allowedUnits: [{ id: 'RPM', symbol: 'RPM' }] };
+  }
+
+  function buildMotorOptions(kind, selectedId) {
+    var motors = (S.proc.catalog && S.proc.catalog.motors) || [];
+    var groups = {};
+    var order = [];
+    motors.forEach(function(m) {
+      if (m.actuatorKind !== kind) return;
+      if (!groups[m.brand]) { groups[m.brand] = []; order.push(m.brand); }
+      groups[m.brand].push(m);
+    });
+    return order.map(function(brand) {
+      return '<optgroup label="' + esc(brand) + '">'
+        + groups[brand].map(function(m) {
+            return '<option value="' + esc(m.id) + '"' + (m.id === selectedId ? ' selected' : '') + '>' + esc(m.displayName) + '</option>';
+          }).join('')
+        + '</optgroup>';
+    }).join('');
+  }
+
+  function renderCtrlSetup() {
+    var d = S.ctrlDraft;
+    var ctrlProcs = ((S.status && S.status.procedures) || []).filter(function(p) { return p.category === 'Controllers'; });
+    var ctrlSwitcher = '<div style="display:flex;justify-content:center;margin-bottom:16px;"><div class="seg-pill">'
+      + ctrlProcs.map(function(p) {
+          return '<button class="seg-opt' + (p.id === S.procId ? ' active' : '') + '" onclick="AT.openProcedure(\'' + esc(p.id) + '\')">'
+            + esc(p.displayName.replace(' Controller', '')) + '</button>';
+        }).join('')
+      + '</div></div>';
+
+    var mechs = (S.proc.catalog && S.proc.catalog.mechanisms) || [];
+    var posMechs = mechs.filter(function(m) { return m.isPosition; });
+    var velMechs = mechs.filter(function(m) { return !m.isPosition; });
+
+    function mechCard(m) {
+      return '<button type="button" class="mech-card' + (d.mechanismType === m.id ? ' selected' : '') + '" onclick="AT.ctrlSetMech(\'' + esc(m.id) + '\')">'
+        + '<strong>' + esc(m.displayName) + '</strong>'
+        + '<span>' + (m.isPosition ? 'Position + Limits' : 'Velocity (RPM)') + '</span></button>';
+    }
+
+    var activeMech = getCatalogMech(d.mechanismType);
+    var unitSelect = '<div class="fields-grid mt-12">'
+      + '<div class="field"><label class="field-label">Setpoint / Readout Unit</label>'
+      + '<select class="select" onchange="AT.ctrlSetUnit(this.value)">'
+      + activeMech.allowedUnits.map(function(u) {
+          return '<option value="' + esc(u.id) + '"' + (d.unit === u.id ? ' selected' : '') + '>' + esc(u.id + ' (' + u.symbol + ')') + '</option>';
+        }).join('')
+      + '</select></div>';
+
+    if (d.mechanismType === 'ELEVATOR' && (d.unit === 'INCHES' || d.unit === 'MM' || d.unit === 'CM')) {
+      unitSelect += '<div class="field"><label class="field-label">Linear Conversion</label>'
+        + '<select class="select" onchange="AT.ctrlSetSpoolMode(this.value===\'spool\')">'
+        + '<option value="spool"' + (d.useSpoolDiameter ? ' selected' : '') + '>Spool / Pulley Diameter</option>'
+        + '<option value="travel"' + (!d.useSpoolDiameter ? ' selected' : '') + '>Travel per Mechanism Rev</option>'
+        + '</select></div>'
+        + (d.useSpoolDiameter
+            ? '<div class="field"><label class="field-label">Spool Diameter (' + esc(d.unit.toLowerCase()) + ')</label>'
+              + '<input class="input" type="number" step="0.01" min="0.01" value="' + d.spoolDiameter + '" onchange="AT.ctrlSetDraft(\'spoolDiameter\',Number(this.value))"></div>'
+            : '<div class="field"><label class="field-label">Travel / Rev (' + esc(d.unit.toLowerCase()) + ')</label>'
+              + '<input class="input" type="number" step="0.01" min="0.01" value="' + d.travelPerRev + '" onchange="AT.ctrlSetDraft(\'travelPerRev\',Number(this.value))"></div>');
+    }
+    unitSelect += '</div>';
+
+    var hwMotors = S.proc.availableMotors || [];
+    var hwServos = S.proc.availableCrServos || [];
+    var actCards = d.actuators.map(function(a, idx) {
+      var isServo = a.actuatorKind === 'CR_SERVO';
+      var hwList = isServo ? hwServos : hwMotors;
+      var picker = hwList.length > 0
+        ? '<select class="pick-select" onchange="if(this.value)AT.ctrlSetActField(' + idx + ',\'name\',this.value)">'
+          + '<option value="">Detected...</option>'
+          + hwList.map(function(n) { return '<option value="' + esc(n) + '"' + (n === a.name ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('')
+          + '</select>'
+        : '';
+      var isCustom = a.modelId === 'custom_motor' || a.modelId === 'custom_cr_servo';
+      var customInputs = isCustom
+        ? (!isServo ? '<div class="field"><label class="field-label">Custom CPR</label><input class="input" type="number" step="0.1" min="1" value="' + a.customCpr + '" onchange="AT.ctrlSetActField(' + idx + ',\'customCpr\',Number(this.value),true)"></div>' : '')
+          + '<div class="field"><label class="field-label">Custom Free Speed (RPM)</label><input class="input" type="number" step="10" min="1" value="' + a.customFreeSpeedRpm + '" onchange="AT.ctrlSetActField(' + idx + ',\'customFreeSpeedRpm\',Number(this.value),true)"></div>'
+        : '';
+      return '<div class="actuator-card">'
+        + '<div class="actuator-head">'
+        + '<div class="flex-row"><span class="badge badge-red">Actuator ' + (idx + 1) + '</span>'
+        + '<button type="button" class="dir-toggle ' + (a.direction === 'REVERSE' ? 'rev' : 'fwd') + '" onclick="AT.ctrlToggleActDir(' + idx + ')">'
+        + (a.direction === 'REVERSE' ? '&#8644; REVERSE' : '&#8594; FORWARD') + '</button></div>'
+        + '<div class="flex-row">'
+        + '<button type="button" class="pill pill-sm" onclick="AT.ctrlPulseAct(' + idx + ',0.25)" ' + (S.proc.hardwareReady ? '' : 'disabled') + '>Pulse +25%</button>'
+        + '<button type="button" class="pill pill-sm" onclick="AT.ctrlPulseAct(' + idx + ',-0.25)" ' + (S.proc.hardwareReady ? '' : 'disabled') + '>Pulse -25%</button>'
+        + (d.actuators.length > 1 ? '<button type="button" class="pill pill-sm" onclick="AT.ctrlRemoveAct(' + idx + ')">Remove</button>' : '')
+        + '</div></div>'
+        + '<div class="actuator-grid">'
+        + '<div class="field" style="margin-bottom:0;"><label class="field-label">Type</label>'
+        + '<select class="select" onchange="AT.ctrlSetActKind(' + idx + ',this.value)">'
+        + '<option value="DC_MOTOR"' + (!isServo ? ' selected' : '') + '>DC Motor</option>'
+        + '<option value="CR_SERVO"' + (isServo ? ' selected' : '') + '>CR Servo (Continuous)</option>'
+        + '</select></div>'
+        + '<div class="field" style="margin-bottom:0;"><label class="field-label">HardwareMap Name</label>'
+        + '<div class="input-with-pick"><input class="input" type="text" value="' + esc(a.name) + '" onchange="AT.ctrlSetActField(' + idx + ',\'name\',this.value,true)">' + picker + '</div></div>'
+        + '<div class="field" style="margin-bottom:0;"><label class="field-label">COTS Model</label>'
+        + '<select class="select" onchange="AT.ctrlSetActField(' + idx + ',\'modelId\',this.value)">'
+        + buildMotorOptions(a.actuatorKind, a.modelId)
+        + '</select></div>'
+        + customInputs
+        + '</div></div>';
+    }).join('');
+
+    return '<div class="screen" style="max-width:920px;margin:0 auto;">'
+      + '<h2 class="screen-title">' + esc(S.proc.displayName) + ' Setup</h2>'
+      + '<p class="screen-sub">Pick the controller, mechanism type, actuators (DC motors or CR servos), COTS models, and individual directions.</p>'
+      + ctrlSwitcher
+      + '<div class="card">'
+      + '<div class="section-label" style="margin-top:0;">Position Mechanisms (Zero + Limit Safety Required)</div>'
+      + '<div class="mech-grid">' + posMechs.map(mechCard).join('') + '</div>'
+      + '<div class="section-label">Velocity (RPM) Mechanisms</div>'
+      + '<div class="mech-grid">' + velMechs.map(mechCard).join('') + '</div>'
+      + unitSelect
+      + '<div class="flex-between mt-20"><div class="section-label" style="margin:0;">Actuators (' + d.actuators.length + ' / 4)</div>'
+      + (d.actuators.length < 4 ? '<button type="button" class="pill pill-sm" onclick="AT.ctrlAddAct()">+ Add Motor / CR Servo</button>' : '')
+      + '</div>'
+      + '<div class="actuator-list">' + actCards + '</div>'
+      + '<button class="pill pill-primary pill-lg mt-20" onclick="AT.ctrlSubmitSetup()">Continue to Encoder &amp; Ratios &rarr;</button>'
+      + '</div></div>';
+  }
+
+  function renderCtrlEncoder() {
+    var d = S.ctrlDraft;
+    var hasMotor = d.actuators.some(function(a) { return a.actuatorKind === 'DC_MOTOR'; });
+    var extEncs = ((S.proc.catalog && S.proc.catalog.externalEncoders) || []).filter(function(e) {
+      return e.encoderKind === d.encoderKind;
+    });
+    var hwList = d.encoderKind === 'EXTERNAL_ANALOG' ? (S.proc.availableAnalogInputs || []) : (S.proc.availableMotors || []);
+
+    var ratioCards = d.actuators.map(function(a, i) {
+      return '<div class="field"><label class="field-label"><span>Actuator ' + (i + 1) + ' (' + esc(a.name) + ')</span><small>motor : mech</small></label>'
+        + '<input class="input" type="number" step="0.1" min="0.01" value="' + a.motorToMechanismRatio + '" onchange="AT.ctrlSetActField(' + i + ',\'motorToMechanismRatio\',Number(this.value),true)"></div>';
+    }).join('');
+
+    var encDetail = '';
+    if (d.encoderKind === 'MOTOR_INTERNAL') {
+      encDetail = '<div class="field"><label class="field-label">Internal Encoder Source</label>'
+        + '<select class="select" onchange="AT.ctrlSetDraft(\'internalEncoderSlot\',this.value)">'
+        + '<option value="ALL_ACTIVE"' + (d.internalEncoderSlot === 'ALL_ACTIVE' ? ' selected' : '') + '>Average all active motor encoders (unplugged guard)</option>'
+        + d.actuators.map(function(a, i) {
+            if (a.actuatorKind !== 'DC_MOTOR') return '';
+            return '<option value="' + i + '"' + (String(d.internalEncoderSlot) === String(i) ? ' selected' : '') + '>Actuator ' + (i + 1) + ' (' + esc(a.name) + ')</option>';
+          }).join('')
+        + '</select></div>';
+    } else {
+      var picker = hwList.length > 0
+        ? '<select class="pick-select" onchange="if(this.value){AT.ctrlSetDraft(\'externalEncoderName\',this.value);document.getElementById(\'extEncNameInp\').value=this.value;}">'
+          + '<option value="">Detected...</option>'
+          + hwList.map(function(n) { return '<option value="' + esc(n) + '"' + (n === d.externalEncoderName ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('')
+          + '</select>'
+        : '';
+      encDetail = '<div class="fields-grid">'
+        + '<div class="field"><label class="field-label">' + (d.encoderKind === 'EXTERNAL_ANALOG' ? 'AnalogInput Port' : 'Motor Port (Quad Encoder)') + '</label>'
+        + '<div class="input-with-pick"><input class="input" id="extEncNameInp" type="text" value="' + esc(d.externalEncoderName) + '" placeholder="HardwareMap name" onchange="AT.ctrlSetDraft(\'externalEncoderName\',this.value)">' + picker + '</div></div>'
+        + '<div class="field"><label class="field-label">COTS External Encoder</label>'
+        + '<select class="select" onchange="AT.ctrlSetDraft(\'externalEncoderModelId\',this.value,true)">'
+        + extEncs.map(function(e) {
+            return '<option value="' + esc(e.id) + '"' + (e.id === d.externalEncoderModelId ? ' selected' : '') + '>' + esc(e.displayName) + '</option>';
+          }).join('')
+        + '</select></div>'
+        + '<div class="field"><label class="field-label"><span>External Encoder Ratio</span><small>enc : mech</small></label>'
+        + '<input class="input" type="number" step="0.1" min="0.01" value="' + d.externalEncoderRatio + '" onchange="AT.ctrlSetDraft(\'externalEncoderRatio\',Number(this.value))"></div>'
+        + (d.encoderKind === 'EXTERNAL_QUAD' && d.externalEncoderModelId === 'custom_quad'
+            ? '<div class="field"><label class="field-label">Custom Encoder CPR</label><input class="input" type="number" step="1" min="1" value="' + d.externalCustomCpr + '" onchange="AT.ctrlSetDraft(\'externalCustomCpr\',Number(this.value))"></div>'
+            : (d.encoderKind === 'EXTERNAL_ANALOG'
+                ? '<div class="field"><label class="field-label">Analog Max Voltage (V)</label><input class="input" type="number" step="0.1" min="0.5" value="' + d.analogMaxVoltage + '" onchange="AT.ctrlSetDraft(\'analogMaxVoltage\',Number(this.value))"></div>'
+                : ''))
+        + '</div>'
+        + '<label class="check-row mt-12"><span>Reverse external encoder direction</span>'
+        + '<input type="checkbox" ' + (d.externalEncoderReversed ? 'checked ' : '') + 'onchange="AT.ctrlSetDraft(\'externalEncoderReversed\',this.checked)"></label>';
+    }
+
+    var live = S.proc.live || {};
+    var draftMech = getCatalogMech(d.mechanismType);
+    var unitObj = (draftMech.allowedUnits || []).filter(function(u) { return u.id === d.unit; })[0];
+    var unitSym = (unitObj && unitObj.symbol) || (S.proc.mechanism && S.proc.mechanism.unitSymbol) || '';
+
+    return '<div class="screen" style="max-width:860px;margin:0 auto;">'
+      + '<h2 class="screen-title">Encoder &amp; Gear Ratios</h2>'
+      + '<p class="screen-sub">Enter the ratio from each actuator to the mechanism (e.g., 2.0 = 2:1 reduction) and choose your feedback encoder.</p>'
+      + '<div class="card">'
+      + '<div class="section-label" style="margin-top:0;">Actuator &rarr; Mechanism Ratios</div>'
+      + '<div class="fields-grid">' + ratioCards + '</div>'
+      + '<div class="section-label">Feedback Encoder Source</div>'
+      + '<div class="enc-grid">'
+      + '<button type="button" class="enc-card' + (d.encoderKind === 'MOTOR_INTERNAL' ? ' selected' : '') + '" ' + (hasMotor ? '' : 'disabled ') + 'onclick="AT.ctrlSetEncKind(\'MOTOR_INTERNAL\')">'
+      + '<strong>Built-in Motor Encoder(s)</strong><span>' + (hasMotor ? 'Uses DC motor shaft encoder + ratio' : 'Unavailable (CR servos only)') + '</span></button>'
+      + '<button type="button" class="enc-card' + (d.encoderKind === 'EXTERNAL_QUAD' ? ' selected' : '') + '" onclick="AT.ctrlSetEncKind(\'EXTERNAL_QUAD\')">'
+      + '<strong>External Quadrature</strong><span>REV Through Bore, goBILDA, SRX Mag, US Digital</span></button>'
+      + '<button type="button" class="enc-card' + (d.encoderKind === 'EXTERNAL_ANALOG' ? ' selected' : '') + '" onclick="AT.ctrlSetEncKind(\'EXTERNAL_ANALOG\')">'
+      + '<strong>Analog Absolute (0&ndash;3.3V)</strong><span>REV Analog, Axon feedback, MA3, Pot</span></button>'
+      + '</div>'
+      + encDetail
+      + '<div class="preview-strip">'
+      + '<span>Raw Ticks/Revs: <strong id="encPrevTicks">' + Number(live.rawTicks || 0).toFixed(1) + '</strong></span>'
+      + '<span>Position: <strong id="encPrevPos">' + Number(live.rawPositionUnits || 0).toFixed(2) + ' ' + esc(unitSym) + '</strong></span>'
+      + '<span>Speed: <strong id="encPrevRpm">' + Number(live.measuredRpm || 0).toFixed(1) + ' RPM</strong></span>'
+      + '</div>'
+      + '<div class="flex-row mt-20">'
+      + '<button class="pill" onclick="AT.ctrlJump(\'setup\')">&larr; Back</button>'
+      + '<button class="pill pill-primary" style="flex:1;" onclick="AT.ctrlSubmitEncoder()">'
+      + (getCatalogMech(d.mechanismType).isPosition ? 'Continue to Zero &amp; Limits &rarr;' : 'Continue to Live Tuning &rarr;') + '</button>'
+      + '</div></div></div>';
+  }
+
+  function renderCtrlLimits() {
+    var cal = S.proc.calibration || {};
+    var live = S.proc.live || {};
+    var unitSym = (S.proc.mechanism && S.proc.mechanism.unitSymbol) || '';
+    var ready = !!cal.limitsReady;
+
+    return '<div class="screen" style="max-width:820px;margin:0 auto;">'
+      + '<h2 class="screen-title">Zero &amp; Physical Limits</h2>'
+      + '<p class="screen-sub">Move the mechanism by hand (FLOAT) or with the gentle Jog buttons. Set Zero, then both travel limits. Tuning stays locked and power cannot pass these limits.</p>'
+      + '<div class="card">'
+      + '<div class="cal-big">'
+      + '<div class="cal-big-val" id="calPosBig">' + Number(live.measuredPosition || 0).toFixed(2) + ' ' + esc(unitSym) + '</div>'
+      + '<div class="cal-big-sub" id="calRawSub">Raw: ' + Number(live.rawPositionUnits || 0).toFixed(2) + ' ' + esc(unitSym) + ' | Ticks/Rev: ' + Number(live.rawTicks || 0).toFixed(1) + '</div>'
+      + '</div>'
+      + '<div class="limit-track-wrap"><div class="limit-track" id="calLimitTrack"></div>'
+      + '<div class="flex-between" style="font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:8px;">'
+      + '<span id="calMinLbl">Min: ' + (cal.hasLimit1 && cal.hasLimit2 ? Number(cal.minLimit).toFixed(2) + ' ' + esc(unitSym) : '--') + '</span>'
+      + '<span id="calZeroLbl" style="color:#3b82f6;">Zero: ' + (cal.hasZero ? 'SET' : 'not set') + '</span>'
+      + '<span id="calMaxLbl">Max: ' + (cal.hasLimit1 && cal.hasLimit2 ? Number(cal.maxLimit).toFixed(2) + ' ' + esc(unitSym) : '--') + '</span>'
+      + '</div></div>'
+      + '<div class="flex-between" style="margin:10px 0 12px;">'
+      + '<div class="seg-pill">'
+      + '<button type="button" class="seg-opt' + (!cal.holdBrake ? ' active' : '') + '" onclick="AT.ctrlCalBrake(false)">Float (Move by Hand)</button>'
+      + '<button type="button" class="seg-opt' + (cal.holdBrake ? ' active' : '') + '" onclick="AT.ctrlCalBrake(true)">Brake (Hold)</button>'
+      + '</div>'
+      + '<div class="flex-row">'
+      + '<button type="button" class="pill pill-sm" ' + (S.proc.hardwareReady ? '' : 'disabled ')
+      + 'onpointerdown="AT.ctrlStartJog(-1)" onpointerup="AT.ctrlStopActuators()" onpointerleave="AT.ctrlStopActuators()">&#8722; Jog</button>'
+      + '<button type="button" class="pill pill-sm" ' + (S.proc.hardwareReady ? '' : 'disabled ')
+      + 'onpointerdown="AT.ctrlStartJog(1)" onpointerup="AT.ctrlStopActuators()" onpointerleave="AT.ctrlStopActuators()">+ Jog</button>'
+      + '<button type="button" class="pill pill-sm" onclick="AT.ctrlClearLimits()">Clear</button>'
+      + '</div></div>'
+      + '<div class="slider-wrap"><div class="slider-head"><span>Jog Power</span><code id="jogPct">' + Math.round(S.ctrlJogPower * 100) + '%</code></div>'
+      + '<input class="range" type="range" min="0.10" max="0.45" step="0.05" value="' + S.ctrlJogPower.toFixed(2) + '" oninput="AT.ctrlSetJogPower(this.value)"></div>'
+      + '<div class="cal-steps">'
+      + '<button type="button" class="cal-step-btn' + (cal.hasZero ? ' done' : '') + '" onclick="AT.ctrlCalAction(\'setZero\')">'
+      + '<strong>' + (cal.hasZero ? '&#10003; ' : '1. ') + 'Set Zero (Home)</strong>'
+      + '<span>' + (cal.hasZero ? 'Offset: ' + Number(cal.zeroOffsetRawUnits).toFixed(2) : 'Move to home position') + '</span></button>'
+      + '<button type="button" class="cal-step-btn' + (cal.hasLimit1 ? ' done' : '') + '" onclick="AT.ctrlCalAction(\'setLimit1\')">'
+      + '<strong>' + (cal.hasLimit1 ? '&#10003; ' : '2. ') + 'Set Limit 1</strong>'
+      + '<span>' + (cal.hasLimit1 ? Number(cal.limit1).toFixed(2) + ' ' + esc(unitSym) : 'Move to first hard stop') + '</span></button>'
+      + '<button type="button" class="cal-step-btn' + (cal.hasLimit2 ? ' done' : '') + '" onclick="AT.ctrlCalAction(\'setLimit2\')">'
+      + '<strong>' + (cal.hasLimit2 ? '&#10003; ' : '3. ') + 'Set Limit 2</strong>'
+      + '<span>' + (cal.hasLimit2 ? Number(cal.limit2).toFixed(2) + ' ' + esc(unitSym) : 'Move to second hard stop') + '</span></button>'
+      + '</div>'
+      + '<div class="flex-row mt-16">'
+      + '<button class="pill" onclick="AT.ctrlJump(\'encoder\')">&larr; Encoder</button>'
+      + '<button class="pill pill-primary" id="calContinueBtn" style="flex:1;" ' + (ready ? '' : 'disabled ') + 'onclick="AT.ctrlJump(\'tune\')">'
+      + (ready ? 'Continue to Live Tuning &rarr;' : 'Set Zero, Limit 1 &amp; Limit 2 to Unlock') + '</button>'
+      + '</div></div></div>';
+  }
+
+  function renderCtrlTune() {
+    var p = S.proc;
+    var ct = p.controllerType;
+    var m = p.mechanism || {};
+    var cal = p.calibration || {};
+    var g = p.gains || {};
+    var live = p.live || {};
+    var unitSym = m.unitSymbol || '';
+    var isTuning = live.activeMode === 'tuning';
+
+    function gf(key, label, hint, step) {
+      return '<div class="gain-field"><label for="g_' + key + '"><span>' + label + '</span><small>' + hint + '</small></label>'
+        + '<input class="input" id="g_' + key + '" type="number" step="' + (step || '0.001') + '" value="' + (g[key] !== undefined ? g[key] : 0) + '" '
+        + 'onchange="AT.ctrlUpdateGain(\'' + key + '\', Number(this.value))"></div>';
+    }
+
+    var gainInputs = '';
+    if (ct === 'ALPHA_HYBRID') {
+      gainInputs += gf('kP', 'kP', 'in-range P', '0.0005')
+        + gf('kI', 'kI', 'integral', '0.0001')
+        + gf('kD', 'kD', 'derivative', '0.0001')
+        + gf('kS', 'kS', 'static FF', '0.05')
+        + gf('kV', 'kV', 'vel FF', '0.0001')
+        + gf('kA', 'kA', 'accel FF', '0.0001');
+      if (m.mechanismType === 'ELEVATOR') gainInputs += gf('kG', 'kG', 'gravity', '0.05');
+      if (m.mechanismType === 'ARM') gainInputs += gf('kCos', 'kCos', 'cos gravity', '0.05') + gf('angleOffset', 'angleOffset', unitSym, '1');
+      gainInputs += gf('bangBangThreshold', 'BB Threshold', 'pre-set', '1')
+        + gf('bangBangDecelThreshold', 'BB Decel Thresh', 'pre-set', '1')
+        + gf('bangBangHysteresis', 'BB Hysteresis', unitSym, '0.5')
+        + gf('forwardSlewRatePerSec', 'Forward Slew', 'pre-set', '0.5')
+        + gf('inversionSlewRatePerSec', 'Inversion Slew', 'pre-set', '0.5')
+        + gf('tolerance', 'Tolerance', unitSym, '0.5')
+        + gf('measurementFilterAlpha', 'Meas Filter', '0-1', '0.05')
+        + gf('batteryFilterAlpha', 'Batt Filter', '0-1', '0.05')
+        + gf('derivativeFilterAlpha', 'Deriv Filter', '0-1', '0.05')
+        + gf('iZone', 'iZone', '0=inf', '1')
+        + gf('maxIntegralOutput', 'maxI Out', '0=inf', '0.1')
+        + gf('maxOutput', 'maxOutput', '0-1', '0.05');
+    } else if (ct === 'PID') {
+      gainInputs += gf('kP', 'kP', 'proportional', '0.001')
+        + gf('kI', 'kI', 'integral', '0.0005')
+        + gf('kD', 'kD', 'derivative', '0.0005')
+        + gf('iZone', 'iZone', '0=inf', '1')
+        + gf('maxIntegralOutput', 'maxI Out', '0=inf', '0.1')
+        + gf('derivativeFilterAlpha', 'Deriv Filter', '0-1', '0.05')
+        + gf('tolerance', 'Tolerance', unitSym, '0.5')
+        + gf('maxOutput', 'maxOutput', '0-1', '0.05');
+    } else if (ct === 'FEEDFORWARD') {
+      gainInputs += gf('kS', 'kS', 'static', '0.05')
+        + gf('kV', 'kV', 'velocity', '0.0001')
+        + gf('kA', 'kA', 'accel', '0.0001');
+      if (m.mechanismType === 'ELEVATOR') gainInputs += gf('kG', 'kG', 'gravity', '0.05');
+      if (m.mechanismType === 'ARM') gainInputs += gf('kCos', 'kCos', 'cos gravity', '0.05') + gf('angleOffset', 'angleOffset', unitSym, '1');
+      gainInputs += gf('maxOutput', 'maxOutput', '0-1', '0.05');
+    } else {
+      gainInputs += gf('bangBangHighOutput', 'High Output', 'power', '0.05')
+        + gf('bangBangLowOutput', 'Low Output', 'power', '0.05')
+        + gf('coastOutput', 'Coast Output', 'power', '0.05')
+        + gf('tolerance', 'Tolerance', unitSym, '1')
+        + (m.mechanismType === 'SHOOTER' ? gf('bangBangDecelThreshold', 'Decel Thresh', unitSym, '5') : '')
+        + gf('bangBangHysteresis', 'Hysteresis', unitSym, '0.5')
+        + gf('maxOutput', 'maxOutput', '0-1', '0.05');
+    }
+
+    var checkboxes = '<div class="flex-row mt-12">'
+      + (ct === 'ALPHA_HYBRID' || ct === 'PID' || ct === 'FEEDFORWARD'
+          ? '<label class="badge" style="cursor:pointer;padding:6px 12px;"><input type="checkbox" ' + (g.useBatteryCompensation ? 'checked ' : '') + 'onchange="AT.ctrlUpdateGain(\'useBatteryCompensation\',this.checked)">&nbsp;Battery Voltage Comp</label>' : '')
+      + (ct === 'ALPHA_HYBRID' || ct === 'PID'
+          ? '<label class="badge" style="cursor:pointer;padding:6px 12px;"><input type="checkbox" ' + (g.derivativeOnMeasurement ? 'checked ' : '') + 'onchange="AT.ctrlUpdateGain(\'derivativeOnMeasurement\',this.checked)">&nbsp;Deriv on Measurement</label>' : '')
+      + (m.mechanismType === 'SHOOTER' && (ct === 'ALPHA_HYBRID' || ct === 'BANG_BANG')
+          ? '<label class="badge" style="cursor:pointer;padding:6px 12px;"><input type="checkbox" ' + (m.allowReverseBraking ? 'checked ' : '') + 'onchange="AT.ctrlUpdateGain(\'allowReverseBraking\',this.checked)">&nbsp;Allow Reverse Braking</label>' : '')
+      + '</div>';
+
+    var ffModeSel = (ct === 'FEEDFORWARD' && m.isPosition)
+      ? '<div class="field" style="margin:0;min-width:170px;"><label class="field-label">FF Position Mode</label>'
+        + '<select class="select" style="padding:8px 10px;" onchange="AT.ctrlUpdateGain(\'ffPositionMode\',this.value)">'
+        + '<option value="GRAVITY_HOLD"' + (g.ffPositionMode === 'GRAVITY_HOLD' ? ' selected' : '') + '>Gravity Hold</option>'
+        + '<option value="VELOCITY_TEST"' + (g.ffPositionMode === 'VELOCITY_TEST' ? ' selected' : '') + '>Velocity Test</option>'
+        + '</select></div>'
+      : '';
+
+    var limitBadge = m.isPosition
+      ? '<span class="badge badge-green" id="cLimitBadge">Limits: [' + Number(cal.minLimit).toFixed(1) + ', ' + Number(cal.maxLimit).toFixed(1) + '] ' + esc(unitSym) + '</span>'
+      : '<span class="badge badge-red">Velocity Mode (RPM)</span>';
+
+    var quickSteps = m.isPosition
+      ? [Number(cal.minLimit), (Number(cal.minLimit) + Number(cal.maxLimit)) * 0.5, Number(cal.maxLimit)]
+      : [0, 1000, 2000, 3500];
+
+    return '<div class="tune-shell">'
+      + '<div class="flex-between">'
+      + '<div class="flex-row"><h2 style="margin:0;font-size:22px;">' + esc(p.displayName) + '</h2>'
+      + '<span class="badge">' + esc(m.mechanismDisplayName) + '</span>' + limitBadge + '</div>'
+      + '<div class="flex-row">'
+      + '<button type="button" class="pill pill-sm" onclick="AT.ctrlOpenGuide(true)">&#128214; How to Tune</button>'
+      + '<button type="button" class="pill pill-sm ' + (isTuning ? 'pill-estop' : 'pill-good') + '" id="cToggleBtn" ' + (p.hardwareReady ? '' : 'disabled ') + 'onclick="AT.ctrlToggleTuning()">'
+      + (isTuning ? '&#9632; Stop Controller' : '&#9654; Enable Controller') + '</button>'
+      + '<button type="button" class="pill pill-sm pill-primary" onclick="AT.ctrlJump(\'export\')">Export Code &rarr;</button>'
+      + '</div></div>'
+      + '<div id="cLimitStopBanner" class="notice" style="margin:0;"></div>'
+      + '<div class="graph-card">'
+      + '<div class="flex-between">'
+      + '<div class="flex-row" style="font-size:12.5px;font-weight:700;">'
+      + '<span><span class="legend-dot" style="background:#3b82f6;"></span>Target</span>'
+      + '<span><span class="legend-dot" style="background:#dc2626;"></span>Current</span>'
+      + '<span><span class="legend-dot" style="background:#16a34a;"></span>Output Power</span>'
+      + '</div>'
+      + '<div class="flex-row">'
+      + '<label class="badge" style="cursor:pointer;"><input type="checkbox" ' + (S.ctrlShowPower ? 'checked ' : '') + 'onchange="AT.ctrlSetShowPower(this.checked)">&nbsp;Power Trace</label>'
+      + '<button type="button" class="pill pill-sm" id="cPauseBtn" onclick="AT.ctrlTogglePause()">' + (S.ctrlGraphPaused ? 'Resume' : 'Pause') + '</button>'
+      + '<button type="button" class="pill pill-sm" onclick="AT.ctrlClearGraph()">Clear</button>'
+      + '</div></div>'
+      + '<div class="graph-wrap"><canvas id="tuneGraph"></canvas></div>'
+      + '<div class="kpi-row">'
+      + '<div class="kpi-box"><div class="kpi-lbl">Target</div><div class="kpi-val target" id="cLiveTarget">' + Number(live.target || 0).toFixed(2) + ' ' + esc(unitSym) + '</div></div>'
+      + '<div class="kpi-box"><div class="kpi-lbl">Current</div><div class="kpi-val measured" id="cLiveMeasured">' + Number(live.measured || 0).toFixed(2) + ' ' + esc(unitSym) + '</div></div>'
+      + '<div class="kpi-box"><div class="kpi-lbl">Error</div><div class="kpi-val" id="cLiveError">' + Number(live.error || 0).toFixed(2) + '</div></div>'
+      + '<div class="kpi-box"><div class="kpi-lbl">Output</div><div class="kpi-val good" id="cLiveOutput">' + Number(live.output || 0).toFixed(2) + '</div></div>'
+      + '<div class="kpi-box"><div class="kpi-lbl">Phase</div><div class="kpi-val" style="font-size:13px;" id="cLivePhase">' + esc(live.phase || 'IDLE') + '</div></div>'
+      + '<div class="kpi-box"><div class="kpi-lbl">Battery</div><div class="kpi-val" style="font-size:15px;" id="cLiveBatt">' + Number(live.batteryVoltage || 12).toFixed(1) + ' V</div></div>'
+      + '</div></div>'
+      + '<div class="target-bar">'
+      + '<div class="field" style="margin:0;width:190px;"><label class="field-label">Target (' + esc(unitSym) + ')</label>'
+      + '<input class="input" id="cTargetInp" type="number" step="any" value="' + Number(g.target || 0) + '" onchange="AT.ctrlSetTarget(this.value)" onkeydown="if(event.key===\'Enter\')AT.ctrlSetTarget(this.value)"></div>'
+      + '<button type="button" class="pill pill-sm pill-primary" onclick="AT.ctrlSetTarget(document.getElementById(\'cTargetInp\').value)">Apply Target</button>'
+      + ffModeSel
+      + '<div class="flex-row" style="margin-left:auto;">'
+      + quickSteps.map(function(v) {
+          var lbl = Number(v).toFixed(m.isPosition ? 1 : 0);
+          return '<button type="button" class="hw-chip" onclick="AT.ctrlSetTarget(' + Number(v).toFixed(3) + ')">' + lbl + ' ' + esc(unitSym) + '</button>';
+        }).join('')
+      + '</div></div>'
+      + '<div class="card">'
+      + '<div class="flex-between" style="margin-bottom:10px;"><h3 style="margin:0;font-size:16px;">Tunable Parameters</h3>'
+      + '<span style="font-size:12px;color:var(--muted);">Changes apply live when you press Enter or blur a field</span></div>'
+      + '<div class="gains-grid">' + gainInputs + '</div>'
+      + checkboxes
+      + '</div></div>';
+  }
+
+  function renderCtrlExport() {
+    var p = S.proc;
+    var g = p.gains || {};
+    var m = p.mechanism || {};
+    var cal = p.calibration || {};
+    var body = '';
+    if (S.ctrlExportTab === 'values') {
+      var rows = '<div class="val-row"><span class="val-key">controller</span><span class="val-val">' + esc(p.displayName) + '</span></div>'
+        + '<div class="val-row"><span class="val-key">mechanism</span><span class="val-val">' + esc(m.mechanismDisplayName) + ' (' + esc(m.unitSymbol) + ')</span></div>'
+        + '<div class="val-row"><span class="val-key">encoderKind</span><span class="val-val">' + esc(p.encoder.encoderKind) + '</span></div>';
+      if (m.isPosition && cal.limitsReady) {
+        rows += '<div class="val-row"><span class="val-key">limits</span><span class="val-val">[' + Number(cal.minLimit).toFixed(2) + ', ' + Number(cal.maxLimit).toFixed(2) + '] ' + esc(m.unitSymbol) + '</span></div>';
+      }
+      ['kP', 'kI', 'kD', 'kS', 'kV', 'kA', 'kG', 'kCos', 'bangBangThreshold', 'bangBangDecelThreshold', 'bangBangHysteresis', 'forwardSlewRatePerSec', 'inversionSlewRatePerSec', 'tolerance', 'maxOutput'].forEach(function(k) {
+        if (g[k] !== undefined) {
+          rows += '<div class="val-row"><span class="val-key">' + k + '</span><span class="val-val">' + g[k] + '</span></div>';
+        }
+      });
+      body = '<div class="val-grid">' + rows + '</div>';
+    } else {
+      body = '<div class="code-shell">'
+        + '<div class="code-head"><span>Constants.java</span>'
+        + '<button class="code-copy" id="copyBtn" onclick="AT.copyCode()">Copy</button></div>'
+        + '<pre class="code-box">' + highlightJava(p.javaCode || '') + '</pre>'
+        + '</div>';
+    }
+    return '<div class="screen card-wide">'
+      + '<div style="text-align:center;margin-bottom:8px;">'
+      + '<div style="width:46px;height:46px;border-radius:50%;background:var(--good-soft);border:1.5px solid var(--good-border);color:var(--good);font-size:22px;display:inline-flex;align-items:center;justify-content:center;">&#10003;</div></div>'
+      + '<h2 class="screen-title">Controller Export</h2>'
+      + '<p class="screen-sub">Copy your calibrated gains, gear ratios, limits, and Java setup code directly into your robot project.</p>'
+      + '<div class="card"><div class="tab-bar">'
+      + '<button class="tab-btn' + (S.ctrlExportTab === 'values' ? ' active' : '') + '" onclick="AT.ctrlSetExportTab(\'values\')">&#8862; Values</button>'
+      + '<button class="tab-btn' + (S.ctrlExportTab === 'java' ? ' active' : '') + '" onclick="AT.ctrlSetExportTab(\'java\')">&lt;/&gt; Java</button>'
+      + '</div>' + body + '</div>'
+      + '<div class="flex-row mt-16">'
+      + '<button class="pill" onclick="AT.ctrlJump(\'tune\')">&larr; Back to Tuning</button>'
+      + '<button class="pill pill-primary" style="flex:1;" onclick="AT.goHome()">Choose another tuner &rarr;</button>'
+      + '</div></div>';
+  }
+
+  function renderCtrlGuideModal() {
+    var ct = S.proc.controllerType;
+    var m = S.proc.mechanism || {};
+    var body = '';
+    if (ct === 'ALPHA_HYBRID') {
+      body = '<h4>AlphaHybrid (Bang-Bang + Feedforward + PID)</h4>'
+        + '<ol><li><strong>Start with kP = kI = kD = 0.</strong> Threshold and slew rate are pre-populated for ' + esc(m.mechanismDisplayName) + '.</li>'
+        + '<li><strong>Tune kS &amp; kV first:</strong> Set a target inside range (or raise threshold temporarily) and adjust <code>kS</code> (static friction) and <code>kV</code> (steady-state velocity) until Current sits close to Target with minimal error.</li>'
+        + '<li><strong>For Elevators/Arms:</strong> Add <code>kG</code> (elevator) or <code>kCos</code> (arm) so the mechanism holds still against gravity with zero P error.</li>'
+        + '<li><strong>Add small kP (and kD for position):</strong> Inside the Bang-Bang window, small <code>kP</code> removes drift without oscillating.</li>'
+        + '<li><strong>Tune Threshold &amp; Slew:</strong> Lower <code>bangBangThreshold</code> for faster recovery; lower <code>inversionSlewRatePerSec</code> to protect belts/gears during direction reversals.</li></ol>';
+    } else if (ct === 'PID') {
+      body = '<h4>PID Controller Tuning</h4>'
+        + '<ol><li>Start with <code>kP = kI = kD = 0</code>. Increase <code>kP</code> slowly until Current responds quickly to Target steps (slight overshoot is OK).</li>'
+        + '<li>If Current oscillates or overshoots too much, increase <code>kD</code> to damp the motion (turn on <em>Deriv on Measurement</em> to avoid setpoint kick).</li>'
+        + '<li>If Current settles slightly short of Target, add a tiny <code>kI</code>. Use <code>iZone</code> and <code>maxIntegralOutput</code> to prevent windup.</li>'
+        + '<li>Use <code>derivFilterAlpha</code> (0.2&ndash;0.6) if noisy encoder readings cause motor chatter.</li></ol>';
+    } else if (ct === 'FEEDFORWARD') {
+      body = '<h4>Feedforward Tuning</h4>'
+        + '<ol><li><strong>kS:</strong> Slowly raise <code>kS</code> until the mechanism just begins to break static friction.</li>'
+        + (m.mechanismType === 'ELEVATOR' ? '<li><strong>kG:</strong> In <em>Gravity Hold</em> mode, raise <code>kG</code> until the elevator neither drifts down nor climbs.</li>' : '')
+        + (m.mechanismType === 'ARM' ? '<li><strong>kCos:</strong> Move the arm horizontal (0 deg) in <em>Gravity Hold</em> mode and raise <code>kCos</code> until it floats level.</li>' : '')
+        + '<li><strong>kV:</strong> Command a steady Target velocity (RPM or Velocity Test) and adjust <code>kV</code> until steady-state Current matches Target.</li>'
+        + '<li><strong>kA:</strong> Optionally add a small <code>kA</code> for faster acceleration response.</li></ol>';
+    } else {
+      body = '<h4>Bang-Bang Controller Tuning</h4>'
+        + '<ol><li>Set <code>High Output</code> (e.g. <code>1.0</code>) and <code>Low Output</code> (e.g. <code>0.0</code> for coast or <code>-1.0</code> for active braking).</li>'
+        + '<li>Increase <code>Tolerance</code> until the output stops rapid chattering when near Target.</li>'
+        + '<li>Add a small <code>Hysteresis</code> band so the controller holds cleanly once it enters the target zone.</li></ol>';
+    }
+    return '<div class="modal-backdrop" onclick="if(event.target===this)AT.ctrlOpenGuide(false)">'
+      + '<div class="modal-card">'
+      + '<div class="modal-head"><h3>&#128214; How to Tune &mdash; ' + esc(S.proc.displayName) + '</h3>'
+      + '<button type="button" class="pill pill-sm" onclick="AT.ctrlOpenGuide(false)">Close</button></div>'
+      + '<div class="modal-body">' + body
+      + '<h4>Reading the Live Graph</h4><ul>'
+      + '<li><strong style="color:#3b82f6;">Blue (Target)</strong> vs <strong style="color:#dc2626;">Red (Current)</strong>: aim for fast rise, minimal overshoot, and flat settling on the blue line.</li>'
+      + '<li><strong style="color:#16a34a;">Green (Output Power)</strong>: smooth output means healthy motors and gears; heavy spiking indicates kP/kD is too high or tolerance too small.</li>'
+      + '</ul><p><strong>Safety:</strong> Press <kbd>Esc</kbd>, <kbd>Space</kbd>, or <strong>E-STOP</strong> at any time to immediately cut power to all actuators.</p>'
+      + '</div></div></div>';
+  }
+
+  function drawTuneGraph() {
+    var canvas = document.getElementById('tuneGraph');
+    if (!canvas || !S.proc) return;
+    var rect = canvas.getBoundingClientRect();
+    var w = Math.max(100, Math.round(rect.width));
+    var h = Math.max(100, Math.round(rect.height));
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    ctx.clearRect(0, 0, w, h);
+
+    var padL = 52, padR = 44, padT = 16, padB = 26;
+    var pw = w - padL - padR;
+    var ph = h - padT - padB;
+
+    var hist = S.proc.telemetryHistory || [];
+    var cal = S.proc.calibration || {};
+    var m = S.proc.mechanism || {};
+
+    var minY = Infinity, maxY = -Infinity;
+    hist.forEach(function(pt) {
+      if (pt.target < minY) minY = pt.target;
+      if (pt.target > maxY) maxY = pt.target;
+      if (pt.measured < minY) minY = pt.measured;
+      if (pt.measured > maxY) maxY = pt.measured;
+    });
+    if (m.isPosition && cal.limitsReady) {
+      minY = Math.min(minY, Number(cal.minLimit));
+      maxY = Math.max(maxY, Number(cal.maxLimit));
+    }
+    if (!isFinite(minY) || !isFinite(maxY)) {
+      minY = m.isPosition ? -10 : 0;
+      maxY = m.isPosition ? 10 : 1000;
+    }
+    if (Math.abs(maxY - minY) < 1e-3) {
+      minY -= 5;
+      maxY += 5;
+    } else {
+      var pad = (maxY - minY) * 0.1;
+      minY -= pad;
+      maxY += pad;
+    }
+
+    var minT = hist.length > 0 ? hist[0].t : 0;
+    var maxT = hist.length > 1 ? hist[hist.length - 1].t : (minT + 1);
+    if (maxT <= minT) maxT = minT + 1;
+
+    function xOf(t) { return padL + ((t - minT) / (maxT - minT)) * pw; }
+    function yOf(v) { return padT + (1 - (v - minY) / (maxY - minY)) * ph; }
+    function yOfPwr(p) { return padT + (1 - (p + 1) / 2) * ph; }
+
+    // Grid
+    ctx.strokeStyle = isDark ? 'rgba(148,163,184,0.14)' : 'rgba(15,23,42,0.08)';
+    ctx.lineWidth = 1;
+    ctx.font = '11px ' + getComputedStyle(document.body).fontFamily;
+    ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+    for (var gi = 0; gi <= 4; gi++) {
+      var gy = padT + (gi / 4) * ph;
+      var val = maxY - (gi / 4) * (maxY - minY);
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(w - padR, gy); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(val.toFixed(Math.abs(maxY - minY) < 10 ? 1 : 0), padL - 6, gy);
+    }
+    // Right axis power labels
+    ctx.textAlign = 'left';
+    ctx.fillText('+1.0', w - padR + 5, padT + 4);
+    ctx.fillText('0.0', w - padR + 5, padT + ph * 0.5);
+    ctx.fillText('-1.0', w - padR + 5, padT + ph - 4);
+
+    // Limit lines for position mechanisms
+    if (m.isPosition && cal.limitsReady) {
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = 'rgba(22, 163, 74, 0.55)';
+      ctx.lineWidth = 1.4;
+      [Number(cal.minLimit), Number(cal.maxLimit)].forEach(function(lv) {
+        var ly = yOf(lv);
+        ctx.beginPath(); ctx.moveTo(padL, ly); ctx.lineTo(w - padR, ly); ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    if (hist.length === 0) {
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
+      ctx.font = '600 13px ' + getComputedStyle(document.body).fontFamily;
+      ctx.fillText('Enable Controller to stream live Target vs. Current data', padL + pw * 0.5, padT + ph * 0.5);
+      return;
+    }
+
+    function drawLine(getter, color, width, dash) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      if (dash) ctx.setLineDash(dash);
+      ctx.beginPath();
+      hist.forEach(function(pt, i) {
+        var px = xOf(pt.t);
+        var py = getter(pt);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (S.ctrlShowPower) {
+      drawLine(function(pt) { return yOfPwr(pt.output); }, 'rgba(22, 163, 74, 0.72)', 1.7, null);
+    }
+    drawLine(function(pt) { return yOf(pt.target); }, '#3b82f6', 2.2, [6, 4]);
+    drawLine(function(pt) { return yOf(pt.measured); }, '#dc2626', 2.6, null);
+
+    // X-axis elapsed label
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+    ctx.fillText(minT.toFixed(1) + 's', padL, h - padB + 6);
+    ctx.fillText(maxT.toFixed(1) + 's', w - padR, h - padB + 6);
+  }
+
+  function updateCtrlLiveUI() {
+    if (!S.proc || !isCtrlProc()) return;
+    var live = S.proc.live || {};
+    var cal = S.proc.calibration || {};
+    var m = S.proc.mechanism || {};
+    var unitSym = m.unitSymbol || '';
+
+    if (S.ctrlScreen === 'encoder') {
+      var et = document.getElementById('encPrevTicks');
+      var ep = document.getElementById('encPrevPos');
+      var er = document.getElementById('encPrevRpm');
+      if (et) et.textContent = Number(live.rawTicks || 0).toFixed(1);
+      if (ep) ep.textContent = Number(live.rawPositionUnits || 0).toFixed(2) + ' ' + unitSym;
+      if (er) er.textContent = Number(live.measuredRpm || 0).toFixed(1) + ' RPM';
+    } else if (S.ctrlScreen === 'limits') {
+      var cb = document.getElementById('calPosBig');
+      var cs = document.getElementById('calRawSub');
+      if (cb) cb.textContent = Number(live.measuredPosition || 0).toFixed(2) + ' ' + unitSym;
+      if (cs) cs.textContent = 'Raw: ' + Number(live.rawPositionUnits || 0).toFixed(2) + ' ' + unitSym + ' | Ticks/Rev: ' + Number(live.rawTicks || 0).toFixed(1);
+      var track = document.getElementById('calLimitTrack');
+      if (track) {
+        var cur = Number(live.measuredPosition || 0);
+        var minV = cal.hasLimit1 && cal.hasLimit2 ? Number(cal.minLimit) : Math.min(-10, cur);
+        var maxV = cal.hasLimit1 && cal.hasLimit2 ? Number(cal.maxLimit) : Math.max(10, cur);
+        var lo = Math.min(minV, cur, 0) - 1;
+        var hi = Math.max(maxV, cur, 0) + 1;
+        if (hi <= lo) hi = lo + 1;
+        function pct(v) { return Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100)); }
+        var html = '';
+        if (cal.hasLimit1 && cal.hasLimit2) {
+          var p1 = pct(Number(cal.minLimit)), p2 = pct(Number(cal.maxLimit));
+          html += '<div class="limit-track-fill" style="left:' + p1 + '%;width:' + Math.max(1, p2 - p1) + '%;"></div>';
+          html += '<div class="limit-pin lim" style="left:' + p1 + '%;"></div>';
+          html += '<div class="limit-pin lim" style="left:' + p2 + '%;"></div>';
+        }
+        if (cal.hasZero) html += '<div class="limit-pin zero" style="left:' + pct(0) + '%;"></div>';
+        html += '<div class="limit-pin cur" style="left:' + pct(cur) + '%;"></div>';
+        track.innerHTML = html;
+      }
+      var ml = document.getElementById('calMinLbl');
+      var zl = document.getElementById('calZeroLbl');
+      var xl = document.getElementById('calMaxLbl');
+      if (ml) ml.textContent = 'Min: ' + (cal.hasLimit1 && cal.hasLimit2 ? Number(cal.minLimit).toFixed(2) + ' ' + unitSym : '--');
+      if (zl) zl.textContent = 'Zero: ' + (cal.hasZero ? 'SET' : 'not set');
+      if (xl) xl.textContent = 'Max: ' + (cal.hasLimit1 && cal.hasLimit2 ? Number(cal.maxLimit).toFixed(2) + ' ' + unitSym : '--');
+      var cont = document.getElementById('calContinueBtn');
+      if (cont) {
+        cont.disabled = !cal.limitsReady;
+        cont.innerHTML = cal.limitsReady ? 'Continue to Live Tuning &rarr;' : 'Set Zero, Limit 1 &amp; Limit 2 to Unlock';
+      }
+    } else if (S.ctrlScreen === 'tune') {
+      var el;
+      if ((el = document.getElementById('cLiveTarget'))) el.textContent = Number(live.target || 0).toFixed(2) + ' ' + unitSym;
+      if ((el = document.getElementById('cLiveMeasured'))) el.textContent = Number(live.measured || 0).toFixed(2) + ' ' + unitSym;
+      if ((el = document.getElementById('cLiveError'))) el.textContent = Number(live.error || 0).toFixed(2);
+      if ((el = document.getElementById('cLiveOutput'))) el.textContent = Number(live.output || 0).toFixed(2);
+      if ((el = document.getElementById('cLivePhase'))) el.textContent = live.phase || 'IDLE';
+      if ((el = document.getElementById('cLiveBatt'))) el.textContent = Number(live.batteryVoltage || 12).toFixed(1) + ' V';
+      var tb = document.getElementById('cToggleBtn');
+      if (tb) {
+        var tuning = live.activeMode === 'tuning';
+        tb.className = 'pill pill-sm ' + (tuning ? 'pill-estop' : 'pill-good');
+        tb.innerHTML = tuning ? '&#9632; Stop Controller' : '&#9654; Enable Controller';
+      }
+      var ban = document.getElementById('cLimitStopBanner');
+      if (ban) {
+        if (live.limitStop && live.limitStop !== 'NONE') {
+          ban.className = 'notice show error';
+          ban.textContent = 'Hard safety limit reached (' + live.limitStop + ' LIMIT) — outward motor power blocked.';
+        } else if (live.sensorWarning) {
+          ban.className = 'notice show';
+          ban.textContent = 'Sensor warning: ' + live.sensorWarning;
+        } else {
+          ban.className = 'notice';
+          ban.textContent = '';
+        }
+      }
+      if (!S.ctrlGraphPaused) drawTuneGraph();
+    }
+    updateEstopArmed();
+  }
+
+  function startCtrlPolling() {
+    stopHeartbeats();
+    S.ctrlPollTimer = setInterval(function() {
+      if (!S.procId || !isCtrlProc()) return;
+      if (S.ctrlScreen === 'setup' || S.ctrlScreen === 'export') return;
+      fetchProcState(S.procId).then(updateCtrlLiveUI).catch(function() {});
+    }, 120);
+    S.ctrlKeepAliveTimer = setInterval(function() {
+      if (!S.procId || !isCtrlProc() || !S.proc || !S.proc.live) return;
+      if (S.proc.live.activeMode === 'tuning') {
+        sendAction('keepAlive', { durationMs: 2500 }, { silentRender: true, silentError: true, keepNotice: true });
+      }
+    }, 600);
+  }
+
+  /* =========================================================
      PUBLIC CONTROLLER
      ========================================================= */
   window.AT = {
+    setHomeCategory: function(cat) {
+      S.homeCategory = cat;
+      renderView();
+    },
+    ctrlJump: function(step) {
+      if (step === 'tune' && S.proc.mechanism && S.proc.mechanism.isPosition && !(S.proc.calibration && S.proc.calibration.limitsReady)) {
+        showNotice('Complete Zero, Limit 1, and Limit 2 calibration before entering Live Tuning.', true);
+        return;
+      }
+      sendAction('stopMotors', {}, { silentRender: true, silentError: true });
+      S.ctrlScreen = step;
+      if (step === 'limits') {
+        sendAction('enterCalibration', { holdBrake: !!(S.proc.calibration && S.proc.calibration.holdBrake) }, { silentRender: true });
+      }
+      renderView();
+      window.scrollTo(0, 0);
+      if (step === 'encoder' || step === 'limits' || step === 'tune') startCtrlPolling();
+      else stopHeartbeats();
+    },
+    ctrlSetMech: function(id) {
+      S.ctrlDraft.mechanismType = id;
+      var m = getCatalogMech(id);
+      S.ctrlDraft.unit = m.defaultUnit;
+      renderView();
+    },
+    ctrlSetUnit: function(u) {
+      S.ctrlDraft.unit = u;
+      renderView();
+    },
+    ctrlSetSpoolMode: function(useSpool) {
+      S.ctrlDraft.useSpoolDiameter = useSpool;
+      renderView();
+    },
+    ctrlAddAct: function() {
+      if (S.ctrlDraft.actuators.length >= 4) return;
+      var idx = S.ctrlDraft.actuators.length + 1;
+      S.ctrlDraft.actuators.push({
+        actuatorKind: 'DC_MOTOR', name: 'motor' + idx, direction: 'FORWARD',
+        modelId: 'gobilda_19_2', customCpr: 28, customFreeSpeedRpm: 6000, motorToMechanismRatio: 1.0
+      });
+      renderView();
+    },
+    ctrlRemoveAct: function(idx) {
+      if (S.ctrlDraft.actuators.length <= 1) return;
+      S.ctrlDraft.actuators.splice(idx, 1);
+      renderView();
+    },
+    ctrlSetActKind: function(idx, kind) {
+      var a = S.ctrlDraft.actuators[idx];
+      a.actuatorKind = kind;
+      a.modelId = kind === 'CR_SERVO' ? 'axon_max_cr' : 'gobilda_19_2';
+      var hasMotor = S.ctrlDraft.actuators.some(function(x) { return x.actuatorKind === 'DC_MOTOR'; });
+      if (!hasMotor && S.ctrlDraft.encoderKind === 'MOTOR_INTERNAL') {
+        S.ctrlDraft.encoderKind = 'EXTERNAL_QUAD';
+      }
+      renderView();
+    },
+    ctrlToggleActDir: function(idx) {
+      var a = S.ctrlDraft.actuators[idx];
+      a.direction = a.direction === 'REVERSE' ? 'FORWARD' : 'REVERSE';
+      renderView();
+    },
+    ctrlSetActField: function(idx, field, val, noRender) {
+      S.ctrlDraft.actuators[idx][field] = val;
+      if (!noRender) renderView();
+    },
+    ctrlPulseAct: function(idx, pwr) {
+      sendAction('configure', ctrlPayloadFromDraft(), { silentRender: true }).then(function(ok) {
+        if (!ok) return;
+        sendAction('spinActuator', { index: idx, power: pwr, durationMs: 800 }, { silentRender: true });
+      });
+    },
+    ctrlSubmitSetup: function() {
+      var payload = ctrlPayloadFromDraft();
+      payload.requireEncoderReady = false;
+      sendAction('configure', payload).then(function(ok) {
+        if (!ok) return;
+        initCtrlDraft(S.proc);
+        S.ctrlScreen = 'encoder';
+        window.scrollTo(0, 0);
+        renderView();
+        startCtrlPolling();
+      });
+    },
+    ctrlSetEncKind: function(kind) {
+      S.ctrlDraft.encoderKind = kind;
+      if (kind === 'EXTERNAL_QUAD' && S.ctrlDraft.externalEncoderModelId.indexOf('analog') !== -1) {
+        S.ctrlDraft.externalEncoderModelId = 'rev_through_bore_quad';
+      } else if (kind === 'EXTERNAL_ANALOG' && S.ctrlDraft.externalEncoderModelId.indexOf('analog') === -1) {
+        S.ctrlDraft.externalEncoderModelId = 'rev_through_bore_analog';
+      }
+      renderView();
+    },
+    ctrlSubmitEncoder: function() {
+      var payload = ctrlPayloadFromDraft();
+      payload.requireEncoderReady = true;
+      sendAction('configure', payload).then(function(ok) {
+        if (!ok) return;
+        initCtrlDraft(S.proc);
+        if (S.proc.mechanism.isPosition) {
+          S.ctrlScreen = 'limits';
+          sendAction('enterCalibration', { holdBrake: false });
+        } else {
+          S.ctrlScreen = 'tune';
+          renderView();
+        }
+        window.scrollTo(0, 0);
+        startCtrlPolling();
+      });
+    },
+    ctrlCalBrake: function(holdBrake) {
+      sendAction('setCalibrationBrake', { holdBrake: holdBrake });
+    },
+    ctrlSetJogPower: function(v) {
+      S.ctrlJogPower = Number(v);
+      var lbl = document.getElementById('jogPct');
+      if (lbl) lbl.textContent = Math.round(S.ctrlJogPower * 100) + '%';
+    },
+    ctrlSetDraft: function(field, val, rerender) {
+      if (S.ctrlDraft) S.ctrlDraft[field] = val;
+      if (rerender) renderView();
+    },
+    ctrlSetShowPower: function(show) {
+      S.ctrlShowPower = !!show;
+      drawTuneGraph();
+    },
+    ctrlSetExportTab: function(tab) {
+      S.ctrlExportTab = tab;
+      renderView();
+    },
+    ctrlStartJog: function(sign) {
+      sendAction('jog', { power: sign * S.ctrlJogPower, durationMs: 1200 }, { silentRender: true });
+    },
+    ctrlStopActuators: function() {
+      sendAction('stopMotors', {}, { silentRender: true, silentError: true });
+    },
+    ctrlCalAction: function(action) {
+      sendAction(action, {}).then(function() { updateCtrlLiveUI(); });
+    },
+    ctrlClearLimits: function() {
+      sendAction('clearLimits', {}).then(function() { updateCtrlLiveUI(); });
+    },
+    ctrlUpdateGain: function(key, val) {
+      var payload = {};
+      payload[key] = val;
+      sendAction('updateGains', payload, { silentRender: true }).then(function(ok) {
+        if (ok) updateCtrlLiveUI();
+      });
+    },
+    ctrlSetTarget: function(val) {
+      var num = Number(val);
+      if (!isFinite(num)) return;
+      sendAction('setTarget', { target: num }, { silentRender: true }).then(function(ok) {
+        if (ok) {
+          var inp = document.getElementById('cTargetInp');
+          if (inp && S.proc && S.proc.live) inp.value = S.proc.live.target;
+          updateCtrlLiveUI();
+        }
+      });
+    },
+    ctrlToggleTuning: function() {
+      var isTuning = S.proc && S.proc.live && S.proc.live.activeMode === 'tuning';
+      if (isTuning) {
+        sendAction('stopMotors', {}, { silentRender: true }).then(updateCtrlLiveUI);
+      } else {
+        var inp = document.getElementById('cTargetInp');
+        var tgt = inp ? Number(inp.value) : 0;
+        sendAction('startTuning', { target: isFinite(tgt) ? tgt : 0 }, { silentRender: true }).then(function(ok) {
+          if (ok) {
+            startCtrlPolling();
+            updateCtrlLiveUI();
+          }
+        });
+      }
+    },
+    ctrlTogglePause: function() {
+      S.ctrlGraphPaused = !S.ctrlGraphPaused;
+      var btn = document.getElementById('cPauseBtn');
+      if (btn) btn.textContent = S.ctrlGraphPaused ? 'Resume' : 'Pause';
+    },
+    ctrlClearGraph: function() {
+      sendAction('clearTelemetry', {}, { silentRender: true }).then(drawTuneGraph);
+    },
+    ctrlOpenGuide: function(open) {
+      S.ctrlGuideOpen = !!open;
+      renderView();
+    },
     toggleTheme: function() {
       var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
       applyTheme(cur === 'dark' ? 'light' : 'dark');
@@ -1833,6 +3052,7 @@
       S.screen = 'home';
       S.activeDriveKey = null;
       showNotice('');
+      window.scrollTo(0, 0);
       renderView();
       refreshStatus();
     },
@@ -1845,9 +3065,16 @@
       S.feedbackSpun = true;
       S.feedbackDir = '';
       S.completeTab = 'values';
+      S.ctrlScreen = 'setup';
+      S.ctrlDraft = null;
+      S.ctrlGuideOpen = false;
+      S.ctrlGraphPaused = false;
+      S.ctrlExportTab = 'values';
       S.screen = 'setup';
       showNotice('');
       fetchProcState(id).then(function() {
+        if (isCtrlProc()) initCtrlDraft(S.proc);
+        window.scrollTo(0, 0);
         renderView();
       }).catch(function(err) { showNotice(err.message, true); });
     },
@@ -2112,6 +3339,11 @@
   }
 
   document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && S.ctrlGuideOpen) {
+      e.preventDefault();
+      AT.ctrlOpenGuide(false);
+      return;
+    }
     if (e.key === 'Escape' || (e.key === ' ' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT')) {
       if (e.key === ' ') e.preventDefault();
       if (S.screen !== 'home') AT.estop();
