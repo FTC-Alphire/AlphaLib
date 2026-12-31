@@ -1,0 +1,28 @@
+AlphaLib Custom License
+Copyright (c) 2026 FTC Team Alphire #26456 and Luis Felipe Marques
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to use, copy,
+modify, merge, publish, and distribute copies of the Software — including for
+personal, educational, competition, and commercial purposes — subject to the
+following conditions:
+
+1. No Selling the Software:
+   You may NOT sell, license, or redistribute AlphaLib itself (or substantially
+   unmodified copies of it) as a standalone paid product or service. Using
+   AlphaLib as a dependency inside your own free or commercial project/robot
+   software is permitted.
+
+2. Attribution / No Misrepresentation:
+   You may NOT claim authorship of AlphaLib or present it as your own original
+   work. The above copyright notice and this permission notice must remain
+   included in all copies or substantial portions of the Software.
+
+3. Warranty Disclaimer:
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING
+   FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+   IN THE SOFTWARE.
