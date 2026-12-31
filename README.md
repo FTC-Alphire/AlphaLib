@@ -4,6 +4,7 @@
 
 [![](https://jitpack.io/v/FTC-Alphire/AlphaLib.svg)](https://jitpack.io/#FTC-Alphire/AlphaLib)
 [![CI](https://github.com/FTC-Alphire/AlphaLib/actions/workflows/ci.yml/badge.svg)](https://github.com/FTC-Alphire/AlphaLib/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/Docs-Alphalib--Docs-dc2626?logo=gitbook&logoColor=white)](https://ftc-alphire.github.io/Alphalib-Docs/)
 [![Instagram](https://img.shields.io/badge/Instagram-%40alphire26456-E4405F?logo=instagram&logoColor=white)](https://www.instagram.com/alphire26456/)
 [![License](https://img.shields.io/badge/License-Custom-blue)](LICENSE)
 
