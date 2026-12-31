@@ -4,6 +4,7 @@
 
 **Modern drivetrains, composable closed-loop controllers, signal filters, and an embedded 3D web auto-tuner for *FIRST* Tech Challenge.**
 
+[![CI](https://github.com/FTC-Alphire/AlphaLib/actions/workflows/ci.yml/badge.svg)](https://github.com/FTC-Alphire/AlphaLib/actions/workflows/ci.yml)
 [![FTC SDK](https://img.shields.io/badge/FTC%20SDK-12.0.0-dc2626?style=for-the-badge)](https://github.com/FIRST-Tech-Challenge/FtcRobotController)
 [![Java 8](https://img.shields.io/badge/Java-8-111827?style=for-the-badge&logo=openjdk&logoColor=white)](alphalib/build.gradle)
 [![Android minSdk](https://img.shields.io/badge/Android-minSdk%2024%20%7C%20compileSdk%2035-16a34a?style=for-the-badge&logo=android&logoColor=white)](alphalib/build.gradle)
@@ -26,7 +27,7 @@ Built by **FTC Team Alphire #26456**
   - **`PIDController`** — P/PI/PD/PID with `iZone` and `maxIntegralOutput` anti-windup, derivative-on-measurement, derivative low-pass filtering, continuous input wrapping, and clock stall guards.
   - **`Feedforward`** — `kS`, `kV`, `kA`, constant gravity `kG` (elevators/slides), and cosine gravity `kCos` (pivoting arms with `angleToRadiansScale` and `angleOffsetRadians`).
   - **`BangBang`** — Unidirectional, symmetric bidirectional, and asymmetric bidirectional-with-coast regimes with hysteresis and continuous wrapping.
-- **Signal conditioning & drive math** — `LowPassFilter`, `HighPassFilter`, `SlewRateLimiter`, and stateless `DriveMath` utilities (clamp, deadband, exponential curves, wheel speed normalization, field-to-robot rotation).
+- **Signal conditioning, lookup tables & drive math** — `LowPassFilter`, `HighPassFilter`, `SlewRateLimiter`, `LookupTable` (nearest-neighbor), `Interpolation` (natural cubic spline / linear / nearest), and stateless `DriveMath` utilities.
 - **AlphaTune embedded web tuner (`:26456`)** — Hosted directly on your Robot Controller with zero external internet required:
   - **Drivetrain tab**: interactive 3D robot canvas for direction calibration, live verification drive pad, `maxSpeed` / `strafeMultiplier` sliders, and Java DSL export.
   - **Controllers tab**: tune `AlphaHybrid`, `PID`, `Feedforward`, and `Bang-Bang` with multi-motor & `CRServo` support, a full FTC COTS motor/servo/external-encoder catalog, per-actuator & external gear ratios, mandatory **Zero + Limit 1 + Limit 2** calibration with hard-limit safety enforcement, live **Target vs. Current + Power** graph, **`How to Tune`** modal guide, and copy-ready Java export.
@@ -76,6 +77,7 @@ flowchart LR
 | `com.alphire.alphalib.math` | `DriveMath` (clamp, deadband, curve, normalize, `fieldToRobot`) |
 | `com.alphire.alphalib.math.controller` | `Controller`, `AlphaHybrid`, `AlphaHybridConfig`, `PIDController`, `Feedforward`, `BangBang` |
 | `com.alphire.alphalib.math.filter` | `Filter`, `LowPassFilter`, `HighPassFilter`, `SlewRateLimiter` |
+| `com.alphire.alphalib.math.interpolation` | `Interpolator`, `LookupTable`, `Interpolation` (`CUBIC_SPLINE`, `LINEAR`, `NEAREST`) |
 | `com.alphire.alphalib.tuning` | `AlphaTune` coordinator, `AlphaTuneOpMode`, `AlphaTuneServer` (embedded NanoHTTPD) |
 | `com.alphire.alphalib.tuning.drivetrain` | Built-in 3D-guided drivetrain tuners |
 | `com.alphire.alphalib.tuning.controller` | Built-in controller tuners + COTS hardware catalog |
@@ -263,6 +265,37 @@ All scalar filters implement `Filter` (`estimate(double)`, `estimateSafe(double)
 - **`SlewRateLimiter`** — asymmetric positive/negative per-second rate limiter using `ElapsedTime`.
 
 > **Smoothing convention:** In AlphaLib's `LowPassFilter`, `alpha = 0.0` is pass-through (no smoothing) and values closer to `1.0` apply stronger smoothing.
+
+---
+
+## 📈 Lookup Table & Interpolation
+
+AlphaLib provides two table types under `com.alphire.alphalib.math.interpolation`, both implementing `Interpolator` (`interpolate(input)` and `interpolate(input, fallback)`):
+
+- **`LookupTable` (Nearest-Neighbor)** — Always returns the exact output from the closest stored `(input, output)` entry. Never invents an intermediate value (ties break toward the lower key).
+- **`Interpolation` (Continuous Curve)** — Fits a smooth **natural cubic spline** across **all** points in the table by default (`Mode.CUBIC_SPLINE`), or switches to `Mode.LINEAR` / `Mode.NEAREST`. Clamps to boundary values by default; call `.setExtrapolate(true)` to enable end-slope extrapolation. Also includes `lerp`, `inverseLerp`, and `remap` helpers.
+
+```java
+// 1. LookupTable: returns the closest stored output verbatim
+LookupTable presets = new LookupTable()
+    .add(20.0, 2200.0)
+    .add(40.0, 3100.0)
+    .add(60.0, 3900.0);
+double exactRpm = presets.interpolate(46.0); // 3100.0 (closest key is 40.0)
+
+// 2. Interpolation: smooth natural cubic spline using all table values
+Interpolation shooterRpm = new Interpolation()
+    .add(24.0, 2950.0)
+    .add(40.0, 3550.0)
+    .add(60.0, 4200.0)
+    .add(80.0, 4850.0);
+double smoothRpm = shooterRpm.interpolate(52.0); // smooth C2 spline curve
+
+// Piecewise linear option
+Interpolation linearTable = Interpolation.linear()
+    .add(0.0, 0.0)
+    .add(10.0, 100.0);
+```
 
 ---
 
