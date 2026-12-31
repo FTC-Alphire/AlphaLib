@@ -9,11 +9,11 @@
 [![Java 8](https://img.shields.io/badge/Java-8-111827?style=for-the-badge&logo=openjdk&logoColor=white)](alphalib/build.gradle)
 [![Android minSdk](https://img.shields.io/badge/Android-minSdk%2024%20%7C%20compileSdk%2035-16a34a?style=for-the-badge&logo=android&logoColor=white)](alphalib/build.gradle)
 [![AlphaTune](https://img.shields.io/badge/AlphaTune-%3A26456-ef4444?style=for-the-badge)](#alphatune-web-dashboard)
-[![Version](https://img.shields.io/badge/com.alphire%3Aalphalib-0.1.0--SNAPSHOT-3b82f6?style=for-the-badge)](alphalib/build.gradle)
+[![Version](https://img.shields.io/badge/com.alphire%3Aalphalib-0.1.0--beta.1-3b82f6?style=for-the-badge)](alphalib/build.gradle)
 
 Built by **FTC Team Alphire #26456**
 
-[Features](#-features) • [Installation](#-installation) • [Drivetrains](#-drivetrains) • [Controllers](#-controllers) • [Filters](#-signal-filters) • [AlphaTune](#-alphatune-web-dashboard) • [Playground](#-alphatune-playground) • [Building & Testing](#-building--testing)
+[Features](#-features) • [Installation](#-installation) • [Drivetrains](#-drivetrains) • [Controllers](#-controllers) • [Filters](#-signal-filters) • [AlphaTune](#-alphatune-web-dashboard) • [Building & Testing](#-building--testing)
 
 </div>
 
@@ -31,7 +31,6 @@ Built by **FTC Team Alphire #26456**
 - **AlphaTune embedded web tuner (`:26456`)** — Hosted directly on your Robot Controller with zero external internet required:
   - **Drivetrain tab**: interactive 3D robot canvas for direction calibration, live verification drive pad, `maxSpeed` / `strafeMultiplier` sliders, and Java DSL export.
   - **Controllers tab**: tune `AlphaHybrid`, `PID`, `Feedforward`, and `Bang-Bang` with multi-motor & `CRServo` support, a full FTC COTS motor/servo/external-encoder catalog, per-actuator & external gear ratios, mandatory **Zero + Limit 1 + Limit 2** calibration with hard-limit safety enforcement, live **Target vs. Current + Power** graph, **`How to Tune`** modal guide, and copy-ready Java export.
-- **Desktop simulator (`alphatune-playground`)** — Test the entire AlphaTune dashboard without a robot or Control Hub.
 
 ---
 
@@ -87,7 +86,29 @@ flowchart LR
 
 ## 📦 Installation
 
-### Option 1: Publish to Maven Local
+### Option 1: JitPack (Recommended)
+
+In your FTC project's `settings.gradle`:
+
+```groovy
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://jitpack.io' }
+    }
+}
+```
+
+And in `TeamCode/build.gradle`:
+
+```groovy
+dependencies {
+    implementation 'com.github.FTC-Alphire:AlphaLib:v0.1.0-beta.1'
+}
+```
+
+### Option 2: Publish to Maven Local
 
 ```bash
 ./gradlew :alphalib:publishToMavenLocal
@@ -109,11 +130,11 @@ And in `TeamCode/build.gradle`:
 
 ```groovy
 dependencies {
-    implementation 'com.alphire:alphalib:0.1.0-SNAPSHOT'
+    implementation 'com.alphire:alphalib:0.1.0-beta.1'
 }
 ```
 
-### Option 2: Include as a local module
+### Option 3: Include as a local module
 
 Copy or add `alphalib/` to your FTC workspace, include it in `settings.gradle`, and add `implementation project(':alphalib')` to `TeamCode/build.gradle`.
 
@@ -334,18 +355,6 @@ public static TunerProcedure myMecanum() {
     return new MecanumTuner(Constants.drivetrainConfig);
 }
 ```
-
----
-
-## 💻 AlphaTune Playground
-
-Test the entire AlphaTune dashboard on your desktop **with no robot required**! The playground ships with simulated drivetrain motors, mechanism motors (`shooterLeft`, `shooterRight`, `elevatorMotor`, `armMotor`, `turretMotor`, `extQuadEncoder`), CR servos (`intakeCrServo`, `turretCrServo`), analog absolute encoders (`absArmEncoder`, `absTurretEncoder`), and a `12.4 V` battery sensor running a 50 Hz loop.
-
-```powershell
-powershell -ExecutionPolicy Bypass -File alphatune-playground\run.ps1
-```
-
-Then open **http://127.0.0.1:26456**. Optional flags: `-Port 26457` and `-SmokeTest`.
 
 ---
 

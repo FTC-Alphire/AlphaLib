@@ -59,7 +59,7 @@ publishing {
         release(MavenPublication) {
             groupId = 'com.alphire'
             artifactId = 'alphalib'
-            version = '0.1.0-SNAPSHOT'
+            version = '0.1.0-beta.1'
 
             afterEvaluate {
                 from components.release
